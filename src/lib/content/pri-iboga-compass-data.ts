@@ -522,7 +522,7 @@ export const COMPASS_SCENARIOS: ScenarioResult[] = [
 ];
 
 export const COMPASS_SOURCES = [
-  { text: "Global Ibogaine Therapy Alliance (GITA) guidelines", url: "https://www.ibogainealliance.org/" },
+  { text: "Global Ibogaine Therapy Alliance (GITA) guidelines (archived copy; the GITA site is offline)", url: "https://web.archive.org/web/20221003180123/https://www.ibogainealliance.org/guidelines/" },
   { text: "Americans for Ibogaine", url: "https://www.americansforibogaine.org/learn/safety/" },
   { text: "New Roots Ibogaine — medical tests required before treatment", url: "https://newrootsibogaine.com/articles/what-medical-tests-are-required-before-ibogaine-treatment/" },
   { text: "Iboga Wellness Institute — candidate screening protocol", url: "https://theibogainstitute.org/ibogaine-therapy-candidate-screening/" },
