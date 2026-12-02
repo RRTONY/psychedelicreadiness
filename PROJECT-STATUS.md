@@ -287,7 +287,8 @@ identical (10 people). Login on the RampRate MCP server checked (works, as Chitr
 - Later the same day: GitHub repo and Netlify site created (owner). `GITHUB_REPO` env var removed:
   the repo is fixed in `src/lib/admin/site-config.ts` (owner). `.env.local` filled from
   tonyg-site (same MCP team, Resend key; new `MCP_OAUTH_SECRET`) and the Netlify site's name/ID.
-  GitHub token checked: read/write on this repo only, expires 2026-11-21.
+  GitHub token checked: read/write on this repo only. (Re-checked 2026-11-21: GitHub reports no expiry date for the
+  current token; see the 2026-12-02 note below.)
 
 **Waiting on a decision:**
 - [x] Create the GitHub repo and Netlify site (2026-10-23, owner).
@@ -295,7 +296,9 @@ identical (10 people). Login on the RampRate MCP server checked (works, as Chitr
   `MCP_LOGIN_PASSWORD`, `MCP_OAUTH_SECRET`, `NETLIFY_AUTH_TOKEN`, `RESEND_API_KEY`,
   `MCP_SITE_ORIGIN` (the netlify.app URL until the domain is pointed). `NETLIFY_SITE_NAME` only if
   the site isn't renamed to `psychedelicreadiness`.
-- [ ] GitHub token expires 2026-11-21: renew in `.env.local` and Netlify.
+- [x] GitHub token: re-checked 2026-11-21, the current fine-grained token has no expiry date. If it ever lapses,
+  only the editing server (`/api/mcp`: start_change, publish) can't read or write the repo; the site itself stays up.
+  2026-12-02: no GitHub errors in the function logs for 7 days. Sam told the same day.
 - [ ] Point psychedelicreadiness.com's DNS at Netlify.
 - [ ] Email sender: tonygreenberg.com's Resend sender for now (Resend key copied); verify psychedelicreadiness.com later?
 - [ ] tonygreenberg.com's PRI pages: keep both, or 301-redirect them here (affects Google rankings).
