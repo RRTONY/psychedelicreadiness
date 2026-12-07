@@ -3,9 +3,13 @@ import { FACILITIES, SUBSTANCE_BONUSES } from "@/lib/content/pri-iboga-facility-
 import { DIMENSION_KEYS } from "@/lib/content/pri-iboga-compass-engine";
 
 describe("pri-iboga-facility-data", () => {
-  it("has 15 facilities with unique ids", () => {
-    expect(FACILITIES).toHaveLength(15);
-    expect(new Set(FACILITIES.map((f) => f.id)).size).toBe(15);
+  it("has 14 facilities with unique ids", () => {
+    expect(FACILITIES).toHaveLength(14);
+    expect(new Set(FACILITIES.map((f) => f.id)).size).toBe(14);
+  });
+
+  it("does not list Clear Sky Recovery (website gone, not confirmed operating, removed 2026-12-08)", () => {
+    expect(FACILITIES.some((f) => f.id === "clear-sky" || /clear\s?sky/i.test(f.name))).toBe(false);
     expect(FACILITIES[0]).toMatchObject({ id: "ambio", name: "Ambio Life Sciences" });
   });
 

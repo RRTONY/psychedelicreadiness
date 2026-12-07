@@ -26,8 +26,8 @@ import { IbogaCompassSection } from "@/components/pri/iboga-compass-section";
 // 2026 19,071-patient safety analysis), real supplement protocol (the
 // pharma-to-plant table was removed 2026-11-11, same as Peyote), real dimension thresholds, real medicine
 // selector, Tony's real first-hand account of sitting ibogaine at The
-// Mission Within, real hard-stop contraindications, a real 9-facility
-// directory (with the 2 facilities legacy explicitly removed and why),
+// Mission Within, real hard-stop contraindications, a real 8-facility
+// directory (with the 3 facilities legacy explicitly removed and why),
 // real Nagoya Protocol / extractive-capitalism argument, real 2026 US
 // legal-status rundown, the embedded Iboga Compass v2 documentation
 // section, and real sources — all ported unchanged and verbatim. Fully
@@ -121,17 +121,6 @@ const FEATURED_FACILITIES = [
   },
   {
     star: false,
-    name: "Clear Sky Recovery",
-    location: "Cancún, Mexico (Level 2)",
-    focus: null,
-    url: "https://clearskyrecovery.com",
-    pricing: "~$5,500–$8,000 (third-party estimate)",
-    body: "Beachfront Cancún. 7–10 day programs. Strong track record in opioid and alcohol addiction.",
-    who: "Addiction focus, mid-range budget, Cancún location.",
-    partners: null,
-  },
-  {
-    star: false,
     name: "Experience Ibogaine",
     location: "Rosarito Beach, Baja California, Mexico (Level 3 region)",
     focus: null,
@@ -190,7 +179,6 @@ const QUICK_REFERENCE = [
   { name: "Ambio Life Sciences", loc: "Tijuana, MX", travel: "Level 3 (regional)", vet: "Yes", nagoya: "Only globally", price: "From $7,350" },
   { name: "Beōnd Ibogaine", loc: "Cancún, MX", travel: "Level 2", vet: "Yes", nagoya: "Yes", price: "Contact" },
   { name: "MindScape Retreat", loc: "Cozumel, MX", travel: "Level 2", vet: "Yes", nagoya: "No", price: "Contact" },
-  { name: "Clear Sky Recovery", loc: "Cancún, MX", travel: "Level 2", vet: "No", nagoya: "No", price: "~$5,500–$8,000" },
   { name: "Experience Ibogaine", loc: "Rosarito, MX", travel: "Level 3 (regional)", vet: "Discounts", nagoya: "No", price: "Contact" },
   { name: "IbogaQuest", loc: "Tepoztlán, MX", travel: "Low", vet: "No", nagoya: "No", price: "Contact" },
   { name: "Tabula Rasa Retreat", loc: "Portugal", travel: "N/A", vet: "No", nagoya: "No", price: "Contact" },
@@ -685,7 +673,7 @@ export default function IbogaIbogainePage() {
           not the variable. The setting is.
         </p>
         <p className="mb-8 max-w-200 text-[1.05rem] leading-[1.75] text-pri-brown">
-          Every facility listed below is verified from their public website and independent directories as of June 2026. Two that appeared on earlier
+          Every facility listed below is verified from their public website and independent directories as of June 2026. Three that appeared on earlier
           versions of this list have been removed — I&apos;ll tell you why.
         </p>
 
@@ -747,13 +735,16 @@ export default function IbogaIbogainePage() {
         </div>
 
         <div className="mt-8 border-l-4 border-[#581C87] bg-[#F3E8FF] p-5">
-          <p className="m-0 mb-2 font-extrabold text-[#581C87]">Two Facilities No Longer on This List</p>
+          <p className="m-0 mb-2 font-extrabold text-[#581C87]">Three Facilities No Longer on This List</p>
           <p className="m-0 mb-2 text-[1.05rem] leading-[1.75] text-pri-brown">
             <strong>Ibogaine by David Dardashti</strong> — Removed. Multiple independently documented reviews describe unsafe conditions, absent medical
             oversight, threatened clients, and alleged misrepresentation. Do not go here.
           </p>
-          <p className="m-0 text-[1.05rem] leading-[1.75] text-pri-brown">
+          <p className="m-0 mb-2 text-[1.05rem] leading-[1.75] text-pri-brown">
             <strong>Crossroads Treatment Center</strong> — Removed. Permanently closed 2025.
+          </p>
+          <p className="m-0 text-[1.05rem] leading-[1.75] text-pri-brown">
+            <strong>Clear Sky Recovery</strong> — Removed. Its website is offline and we could not confirm it is still operating (December 2026).
           </p>
         </div>
 
