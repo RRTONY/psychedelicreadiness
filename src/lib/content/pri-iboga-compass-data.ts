@@ -443,18 +443,18 @@ export interface SubstanceRoutingRow {
 }
 
 export const COMPASS_SUBSTANCE_ROUTING: SubstanceRoutingRow[] = [
-  { substance: "Opioids (heroin, fentanyl)", facilities: "Ambio +5 · Dardashti +5 · TMW +4 · Tabula Rasa +4 · Clear Sky +4" },
+  { substance: "Opioids (heroin, fentanyl)", facilities: "Ambio +5 · Dardashti +5 · TMW +4 · Tabula Rasa +4" },
   { substance: "Opioid replacement (Suboxone, methadone)", facilities: "Dardashti +10 · Ambio +5 · New Roots +4" },
-  { substance: "Alcohol (heavy daily)", facilities: "Tabula Rasa +5 · Clear Sky +4 · Ambio +4 · Beond +3 · Crossroads +3" },
-  { substance: "Cocaine", facilities: "Experience Ibogaine +8 · Dardashti +5 · Ambio +4 · Beond +3 · Clear Sky +3" },
-  { substance: "Methamphetamine", facilities: "Experience Ibogaine +6 · Ambio +5 · Clear Sky +4 · Dardashti +4" },
+  { substance: "Alcohol (heavy daily)", facilities: "Tabula Rasa +5 · Ambio +4 · Beond +3 · Crossroads +3" },
+  { substance: "Cocaine", facilities: "Experience Ibogaine +8 · Dardashti +5 · Ambio +4 · Beond +3" },
+  { substance: "Methamphetamine", facilities: "Experience Ibogaine +6 · Ambio +5 · Dardashti +4" },
   { substance: "Cannabis use disorder", facilities: "Iboga Wellness Center +4 · Root Healing +3 · Awakening +3" },
   { substance: "Nicotine", facilities: "Ambio +3 · Iboga Wellness +2 · Root Healing +2" },
   { substance: "Prescription stimulants (Adderall)", facilities: "Dardashti +5 · Ambio +4 · Beond +3" },
   { substance: "Benzodiazepines", facilities: "Ambio +5 · Tabula Rasa +4 · Dardashti +4" },
   { substance: "Ketamine misuse", facilities: "Ambio +4 · Beond +3" },
   { substance: "MDMA chronic use", facilities: "Ambio +4 · Beond +3" },
-  { substance: "Polydrug", facilities: "Experience Ibogaine +8 · Ambio +5 · Clear Sky +4 · Dardashti +4" },
+  { substance: "Polydrug", facilities: "Experience Ibogaine +8 · Ambio +5 · Dardashti +4" },
   { substance: "Process addiction (gambling, porn, food)", facilities: "Tabula Rasa +6 · Ambio +4 · Iboga Wellness +3 · Root Healing +3" },
   { substance: "None active", facilities: "Iboga Wellness +4 · Bwiti House +3 · Iboga Healing +3 · Root Healing +3" },
 ];
@@ -467,7 +467,7 @@ export interface HardFilterRow {
 
 export const COMPASS_HARD_FILTERS: HardFilterRow[] = [
   { filter: "EXCLUDE ALL", triggeredBy: "Pregnant or breastfeeding", effect: "Zero facilities returned — ibogaine contraindicated" },
-  { filter: "Med Safety ≥ 9", triggeredBy: "Arrhythmia, family LQTS, family sudden death, liver/kidney disease, antipsychotics, cardiac meds", effect: "Filters to Ambio, TMW, Beond, Clear Sky, Tabula Rasa, Dardashti" },
+  { filter: "Med Safety ≥ 9", triggeredBy: "Arrhythmia, family LQTS, family sudden death, liver/kidney disease, antipsychotics, cardiac meds", effect: "Filters to Ambio, TMW, Beond, Tabula Rasa, Dardashti" },
   { filter: "Med Safety ≥ 8", triggeredBy: "SSRIs, stimulants, benzos, low risk tolerance, family heart disease, diabetes, elevated LFTs, cardiac workup unclear", effect: "Filters out lowest-medical Iboga centers" },
   { filter: "Top-Rated Only", triggeredBy: "Personal psychosis, schizophrenia, bipolar mania", effect: "Only highest-credentialed facilities remain" },
   { filter: "Budget cap", triggeredBy: "Strict budget under specific dollar amount", effect: "Drops facilities above cap" },
@@ -476,7 +476,7 @@ export const COMPASS_HARD_FILTERS: HardFilterRow[] = [
   { filter: "No Europe", triggeredBy: "NA-only", effect: "Drops Tabula Rasa, Root Healing, Bwitiboga" },
   { filter: "No Costa Rica", triggeredBy: "Drive-distance US", effect: "Drops Iboga Wellness, Awakening Soul" },
   { filter: "Vegan-only", triggeredBy: "Strict dietary", effect: "Drops Baja, Experience, New Roots, Rite of Passage, Sayulita (non-vegan policy), Pangea, Genesis, Casa Santa Isabel" },
-  { filter: "Family required", triggeredBy: "Spouse attends", effect: "Requires family-program facility (TMW, Ambio, Beond, Clear Sky, Dardashti, Transcend, Avante, Holistic Sanctuary, Sayulita)" },
+  { filter: "Family required", triggeredBy: "Spouse attends", effect: "Requires family-program facility (TMW, Ambio, Beond, Dardashti, Transcend, Avante, Holistic Sanctuary, Sayulita)" },
 ];
 
 export interface ScenarioResult {
