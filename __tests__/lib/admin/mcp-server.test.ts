@@ -570,10 +570,10 @@ describe("tools left out on purpose (2026-10-23)", () => {
 });
 
 // 2026-11-11: connected AIs are told where the disclaimer, Privacy and FAQ text live, and that the
-// scoring safety rules (hard-stop pause, every answer required) must never be weakened.
+// scoring safety rules (hard-stop answers shown as a clinician notice, every answer required).
 describe("server instructions", () => {
   it("point to the shared disclaimer, Privacy and FAQ text and the scoring safety rules", () => {
-    for (const s of ["src/lib/content/pri-disclaimer.ts", "src/lib/content/site-pages.ts", "src/lib/content/faq.ts", "HARD_STOP_CLEAR_MIN", "Never weaken either"]) {
+    for (const s of ["src/lib/content/pri-disclaimer.ts", "src/lib/content/site-pages.ts", "src/lib/content/faq.ts", "HARD_STOP_CLEAR_MIN", "Every question still needs an answer"]) {
       expect(ADMIN_SERVER_INSTRUCTIONS).toContain(s);
     }
     expect(ADMIN_SERVER_INSTRUCTIONS).toMatch(/Privacy page must stay true to the code/);

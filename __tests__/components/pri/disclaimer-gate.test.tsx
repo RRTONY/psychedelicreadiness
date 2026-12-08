@@ -50,4 +50,48 @@ describe("DisclaimerGate (the one-time waiver)", () => {
     expect(screen.getByRole("link", { name: "Terms" })).toHaveAttribute("href", "/terms");
     expect(localStorage.getItem(PRI_WAIVER_KEY)).toBeNull();
   });
+
+  it("moves focus into the dialog on open and keeps Tab and Shift+Tab inside it", async () => {
+    const user = userEvent.setup();
+    render(<DisclaimerGate onConsent={vi.fn()} />);
+    const box = screen.getByRole("checkbox", { name: "I understand and agree" });
+    expect(box).toHaveFocus();
+    await user.click(box); // Continue is now enabled
+    await user.tab(); // checkbox -> Continue
+    expect(proceed()).toHaveFocus();
+    await user.tab(); // wraps to the first link
+    expect(screen.getByRole("link", { name: "Disclaimer" })).toHaveFocus();
+    await user.tab({ shift: true }); // wraps back to Continue
+    expect(proceed()).toHaveFocus();
+  });
+
+  it("stays open and keeps focus inside on Escape", async () => {
+    const user = userEvent.setup();
+    render(<DisclaimerGate onConsent={vi.fn()} />);
+    await user.keyboard("{Escape}");
+    expect(screen.getByRole("dialog")).toBeInTheDocument();
+    expect(screen.getByRole("checkbox")).toHaveFocus();
+  });
+
+  it("makes the page behind it inert, then restores it and the focus when it closes", () => {
+    function Page({ open }: { open: boolean }) {
+      return (
+        <div>
+          <main data-testid="behind">
+            <button>Begin Assessment</button>
+          </main>
+          {open && <DisclaimerGate onConsent={vi.fn()} />}
+        </div>
+      );
+    }
+    const { rerender } = render(<Page open={false} />);
+    const opener = screen.getByRole("button", { name: "Begin Assessment" });
+    opener.focus();
+    rerender(<Page open />);
+    expect(screen.getByTestId("behind")).toHaveAttribute("inert");
+    expect(opener).not.toHaveFocus();
+    rerender(<Page open={false} />);
+    expect(screen.getByTestId("behind")).not.toHaveAttribute("inert");
+    expect(opener).toHaveFocus();
+  });
 });

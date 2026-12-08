@@ -15,7 +15,7 @@ const answersPrivacy = PRIVACY.sections.find(
   (s) => s.title === "Your assessment answers",
 )!.paragraphs![0];
 
-export type FaqItem = { question: string; answer: string };
+export type FaqItem = { question: string; answer: string; link?: { href: string; label: string } };
 
 export const FAQ: readonly FaqItem[] = [
   {
@@ -33,6 +33,12 @@ export const FAQ: readonly FaqItem[] = [
   {
     question: "What are the medical-check answers to review with a clinician?",
     answer: `Some questions are safety screens, such as heart history, seizures, certain medications and mental-health history. If you answer one of them below "Often true", the Index still shows your results, and lists those answers beside your score. Take them to a licensed clinician before acting on the score.`,
+  },
+  {
+    question: "Why do I see a waiver?",
+    answer:
+      "Before you open a medicine card or start the assessment for the first time, you tick \"I understand and agree\". There are no initials to type and nothing is sent to a server. Your browser remembers your choice in local storage on this device, so you are not asked again, until you clear your browser data. The Privacy page has the details.",
+    link: { href: "/privacy", label: "Read the Privacy page" },
   },
   {
     question: "Do I have to answer every question?",

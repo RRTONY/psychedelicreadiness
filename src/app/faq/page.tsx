@@ -26,6 +26,11 @@ export default function FaqPage() {
           <section key={f.question} className="py-6">
             <h2 className="mb-2 font-heading text-[clamp(1.1rem,3vw,1.35rem)] font-bold text-pri-purple">{f.question}</h2>
             <p className="leading-[1.75] text-pri-brown">{f.answer}</p>
+            {f.link && (
+              <Link href={f.link.href} className="mt-2 inline-block font-bold text-pri-purple underline underline-offset-2">
+                {f.link.label}
+              </Link>
+            )}
           </section>
         ))}
       </div>
