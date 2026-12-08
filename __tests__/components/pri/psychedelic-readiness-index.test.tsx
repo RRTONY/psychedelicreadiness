@@ -508,8 +508,9 @@ describe("PsychedelicReadinessIndex", { timeout: 120000 }, () => {
 
       expect(screen.getByRole("heading", { name: /medical-check answers to review with a clinician/i })).toBeInTheDocument();
       expect(screen.queryByText(/your score is paused/i)).not.toBeInTheDocument();
-      expect(screen.getByText("Talk with your psychedelic advisors.")).toBeInTheDocument();
-      expect(screen.getByText("Any Red")).toBeInTheDocument();
+      expect(screen.getByText("Take these answers to a licensed clinician before acting on your score.")).toBeInTheDocument();
+      expect(screen.queryByText("Any Red")).not.toBeInTheDocument();
+      expect(screen.queryByText(/This is not the right time/)).not.toBeInTheDocument();
       expect(screen.getByText(QUESTIONS[cardiac].text)).toBeInTheDocument();
       // Never a gate (owner, 2026-12-08): the score, matches and save button all show.
       expect(screen.getByText("Where You Stand")).toBeInTheDocument();
@@ -522,13 +523,13 @@ describe("PsychedelicReadinessIndex", { timeout: 120000 }, () => {
       expect(screen.getByRole("heading", { name: "Your Readiness Assessment" })).toBeInTheDocument();
     });
 
-    it("several hard stops show the Multiple Red guidance", async () => {
+    it("several hard stops list every answer in the notice", async () => {
       localStorage.setItem("pri-waiver-v1", "agreed");
       const user = userEvent.setup();
       render(<PsychedelicReadinessIndex />);
       await startQuiz(user);
       await finishQuiz(() => 5);
-      expect(screen.getByText("Multiple Red")).toBeInTheDocument();
+      expect(screen.queryByText("Multiple Red")).not.toBeInTheDocument();
       expect(screen.getAllByRole("listitem").filter((li) => QUESTIONS.some((q) => q.severity === "hard_stop" && li.textContent?.includes(q.text)))).toHaveLength(14);
     });
   });

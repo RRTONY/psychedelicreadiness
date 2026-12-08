@@ -6,7 +6,7 @@ import { FAQ } from "@/lib/content/faq";
 
 export const metadata: Metadata = {
   title: "FAQ — Psychedelic Readiness Index",
-  description: "Answers about the Psychedelic Readiness Index: what the score means, why a score can be paused, whether answers are stored, and how to save results.",
+  description: "Answers about the Psychedelic Readiness Index: what the score means, what the medical-check answers are, whether answers are stored, and how to save results.",
   alternates: { canonical: "/faq" },
   openGraph: { ...SITE_OPEN_GRAPH, url: "/faq" },
 };

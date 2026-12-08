@@ -3,15 +3,14 @@ import {
   NOT_A_DOCTOR,
   SCORE_CAN_TELL,
 } from "./pri-disclaimer";
-import { CRISIS_RESOURCES, SCORE_PROFILES } from "./pri-data";
+import { CRISIS_RESOURCES } from "./pri-data";
 import { PRIVACY } from "./site-pages";
 
 // The /faq page (2026-11-11). Questions are about how the Index works, not about any substance.
-// Every answer is either Tony's approved text (pri-disclaimer.ts, SCORE_PROFILES) or a fact about
+// Every answer is either Tony's approved text (pri-disclaimer.ts) or a fact about
 // how the site behaves, checked against the code. Keep it that way: medical answers need the
 // clinical reviewer. The same list feeds the page and its FAQPage structured data.
 
-const anyRed = SCORE_PROFILES.find((p) => p.label === "Any Red")!.meaning;
 const answersPrivacy = PRIVACY.sections.find(
   (s) => s.title === "Your assessment answers",
 )!.paragraphs![0];
@@ -32,8 +31,8 @@ export const FAQ: readonly FaqItem[] = [
     answer: `${COUNCIL_REMINDER.title} ${SCORE_CAN_TELL.paragraphs[1]}`,
   },
   {
-    question: "Why is my score paused?",
-    answer: `Some questions are safety screens, such as heart history, seizures, certain medications and mental-health history. If you answer one of them below "Often true", the Index does not show a score or medicine matches. Instead it lists those answers so you can take them to a clinician. ${anyRed}`,
+    question: "What are the medical-check answers to review with a clinician?",
+    answer: `Some questions are safety screens, such as heart history, seizures, certain medications and mental-health history. If you answer one of them below "Often true", the Index still shows your results, and lists those answers beside your score. Take them to a licensed clinician before acting on the score.`,
   },
   {
     question: "Do I have to answer every question?",

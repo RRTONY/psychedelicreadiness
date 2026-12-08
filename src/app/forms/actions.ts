@@ -35,13 +35,6 @@ function emailHtml(intro: string, rows: [string, string | null | undefined][], l
   }`;
 }
 
-// ── PRI consent ("Before You Go In") ──
-export async function submitPriConsent(input: { initials: string }): Promise<FormResult> {
-  const initials = clip(input.initials, 10).toUpperCase();
-  if (initials.length < 2) return { ok: false, error: "Type your initials to confirm." };
-  return { ok: true };
-}
-
 // ── PRI "Suggest a Correction" ──
 const PRI_FIELDS = [
   "overview",

@@ -34,6 +34,20 @@ describe("/ (the Psychedelic Readiness Index)", () => {
     window.history.pushState({}, "", "/");
   });
 
+  it("an unreviewed medicine link (kanna) shows the waiver first, then opens the kanna card", async () => {
+    window.history.pushState({}, "", "/?m=kanna");
+    const user = userEvent.setup();
+    const kanna = MEDICINES.find((x) => x.id === "kanna")!;
+    expect(SAFETY_DATA.kanna).toBeUndefined();
+    render(<PsychedelicReadinessIndexPage />);
+    expect(screen.getByRole("heading", { name: "Before You Go In" })).toBeInTheDocument();
+    await user.click(screen.getByRole("checkbox", { name: "I understand and agree" }));
+    await user.click(screen.getByRole("button", { name: "Continue" }));
+    expect(await screen.findByText(kanna.latin, {}, { timeout: 15000 })).toBeInTheDocument();
+    expect(screen.queryByRole("heading", { name: "Before You Go In" })).not.toBeInTheDocument();
+    window.history.pushState({}, "", "/");
+  });
+
   it("has its own title, description and canonical", () => {
     expect(metadata.title).toBe("Psychedelic Readiness Index");
     expect(metadata.description).toMatch(/^An educational guide to psychedelic risks/);

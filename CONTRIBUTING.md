@@ -147,8 +147,10 @@ incidents: [`docs/ai/`](docs/ai/README.md).
 
 22. **PRI scoring safety (owner/Tony's review, 2026-11-11).** Every readiness question needs an
     explicit answer before a personal result, and any hard-stop answer below "Often true"
-    (`HARD_STOP_CLEAR_MIN` in `src/lib/content/pri-shared.ts`) pauses the score, matches, report and
-    referral. Never weaken either. The council reminder and disclaimer text live once in
+    (`HARD_STOP_CLEAR_MIN` in `src/lib/content/pri-shared.ts`) is listed in a "medical-check answers to
+    review with a clinician" notice beside the score; it no longer pauses the score (owner decision,
+    Tony, 2026-12-08, #webmaster ts 1796706922.169539: nobody is stopped from seeing results).
+    Never weaken the explicit-answer rule or hide that notice. The council reminder and disclaimer text live once in
     `src/lib/content/pri-disclaimer.ts`; Privacy text (`site-pages.ts`) must stay true to the code,
     so a change that starts storing or sending anything new updates it in the same change.
 

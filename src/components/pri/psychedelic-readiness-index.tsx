@@ -18,7 +18,6 @@ import {
   MEDICATION_INTERACTIONS,
   CRISIS_RESOURCES,
   PATHWAY_QUESTIONS,
-  SCORE_PROFILES,
   type Medicine,
   type MedicineWithSafety,
   type DimKey,
@@ -37,8 +36,6 @@ import { CouncilReminder } from "@/components/pri/council-reminder";
 
 // Keys that operate a range input. Tab (focus moving onto the slider) is not an answer.
 const SLIDER_KEYS = new Set(["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown", "Home", "End", "PageUp", "PageDown"]);
-const ANY_RED = SCORE_PROFILES.find((p) => p.label === "Any Red")!;
-const MULTIPLE_RED = SCORE_PROFILES.find((p) => p.label === "Multiple Red")!;
 
 function DimIcon({ dim, className }: { dim: DimKey; className: string }) {
   const Icon = DIM_ICONS[dim];
@@ -1081,14 +1078,9 @@ export function PsychedelicReadinessIndex() {
               {/* Medical-check answers are information, never a gate (owner, 2026-12-08): results always show. */}
               {results.hardStops.length > 0 && (
                 <div className="mt-8 border border-[#E07A80]/40 bg-[#E07A80]/10 p-[clamp(1.25rem,3vw,1.75rem)]">
-                  <div className="mb-2 flex items-center gap-1.5 text-xs font-extrabold tracking-[0.14em] text-[#E07A80] uppercase">
-                    <Ban aria-hidden="true" className="size-4 shrink-0" />
-                    {results.hardStops.length > 1 ? MULTIPLE_RED.label : ANY_RED.label}
-                  </div>
                   <h3 className="mb-3 font-heading text-[clamp(1.2rem,3vw,1.6rem)] leading-[1.3] text-pri-cream">Medical-check answers to review with a clinician</h3>
-                  <p className="mb-2 text-[clamp(.85rem,2.5vw,.95rem)] leading-[1.6] text-pri-cream/80">{ANY_RED.meaning}</p>
-                  {results.hardStops.length > 1 && <p className="mb-2 text-[clamp(.85rem,2.5vw,.95rem)] leading-[1.6] text-pri-cream/80">{MULTIPLE_RED.meaning}</p>}
-                  <p className="mt-4 mb-2 text-[.82rem] font-bold text-pri-cream">Bring these answers to a licensed clinician:</p>
+                  <p className="mb-2 text-[clamp(.85rem,2.5vw,.95rem)] leading-[1.6] text-pri-cream/80">Take these answers to a licensed clinician before acting on your score.</p>
+                  <p className="mt-4 mb-2 text-[.82rem] font-bold text-pri-cream">Your answers to review:</p>
                   <ul className="list-disc space-y-1.5 pl-5 text-[.85rem] leading-[1.5] text-pri-cream/75">
                     {results.hardStops.map((q) => (
                       <li key={q.text}>

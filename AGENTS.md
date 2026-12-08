@@ -51,7 +51,8 @@ Tony. Status lives in [`PROJECT-STATUS.md`](PROJECT-STATUS.md).
 - **Never add a `loading.tsx` above a dynamic route**: it turns every 404 into a 200.
 - **Real content must be in the server HTML** (`forceMount` on accordions/collapsibles).
 - **PRI scoring safety is never weakened**: every question answered, and any hard-stop answer
-  pauses the score (CONTRIBUTING rule 22). Privacy page text must match what the code stores/sends.
+  is shown as a clinician notice beside the score, no longer pausing it (owner decision, Tony,
+  2026-12-08, #webmaster ts 1796706922.169539; CONTRIBUTING rule 22). Privacy page text must match what the code stores/sends.
 - **No new npm dependency without asking first.** Never commit `.env.local`.
 - **Check before calling anything done:** `pnpm typecheck`, `pnpm lint`, `pnpm test:changed` (only the
   tests for what this task changed; the full `pnpm test` only when asked), `pnpm build` for routing
