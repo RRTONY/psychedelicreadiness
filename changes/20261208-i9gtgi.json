@@ -8,7 +8,7 @@
     "name": "Tony Greenberg",
     "email": "t@ramprate.com"
   },
-  "status": "ready_for_review",
+  "status": "published",
   "createdAt": "2026-12-08T04:08:56.972Z",
   "branch": "admin/mcp-20261208-i9gtgi",
   "prNumber": 18,
@@ -79,42 +79,42 @@
   ],
   "files": [
     {
-      "_key": "4c1d4c50255c",
+      "_key": "b7958cb7ee5e",
       "path": "PROJECT-STATUS.md",
       "status": "modified"
     },
     {
-      "_key": "a90944306dbe",
+      "_key": "47da5b24fccf",
       "path": "__tests__/app/page.test.tsx",
       "status": "modified"
     },
     {
-      "_key": "fb54286e42d6",
+      "_key": "b53c2cdf655f",
       "path": "__tests__/components/pri/psychedelic-readiness-index.test.tsx",
       "status": "modified"
     },
     {
-      "_key": "23299ebc0873",
+      "_key": "06959f40352e",
       "path": "src/app/layout.tsx",
       "status": "modified"
     },
     {
-      "_key": "1c13491aa69b",
+      "_key": "10c82ca19188",
       "path": "src/app/page.tsx",
       "status": "modified"
     },
     {
-      "_key": "d7ae0ec7a0d0",
+      "_key": "dba3ddccfcc0",
       "path": "src/components/pri/psychedelic-readiness-index.tsx",
       "status": "modified"
     },
     {
-      "_key": "3127edfd5bac",
+      "_key": "ec90e61e66f0",
       "path": "src/components/site-footer.tsx",
       "status": "modified"
     },
     {
-      "_key": "d3bea88a7716",
+      "_key": "d2134eea3717",
       "path": "src/lib/content/pri-data.ts",
       "status": "modified"
     }
@@ -129,5 +129,8 @@
     "Site footer (every page)",
     "Site data \"pri-data\" (quizzes, directories, page text)"
   ],
-  "submittedAt": "2026-12-08T04:17:59.346Z"
+  "submittedAt": "2026-12-08T04:17:59.346Z",
+  "publishedAt": "2026-12-08T15:22:48.997Z",
+  "publishedBy": "Tony Greenberg",
+  "mergeSha": "e1a839638be70d5158f4027e334e3000cbe3acc6"
 }
