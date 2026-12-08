@@ -817,7 +817,7 @@ export function PsychedelicReadinessIndex() {
             </div>
             <h2 className="font-heading text-[clamp(1.5rem,4vw,2.4rem)] text-pri-ink">Medication Interaction Guide</h2>
             <p className="mt-3 max-w-175 text-[.9rem] leading-[1.7] text-pri-brown">
-              If you take any of these medications, review the guidance carefully before considering any psychedelic experience. This is not exhaustive ...
+              If you take any of these medications, review the guidance carefully before considering any psychedelic experience. This guide covers selected interactions.
               always consult your prescribing physician.
             </p>
             <p className="mt-3 max-w-175 text-[.9rem] leading-[1.7] font-bold text-pri-ink">{HARD_STOP_MEANING}</p>
@@ -911,7 +911,7 @@ export function PsychedelicReadinessIndex() {
               <h2 className="mb-4 font-heading text-[clamp(1.5rem,4vw,2rem)] text-pri-cream">Your Readiness Assessment</h2>
               <p className="mx-auto mb-8 max-w-130 text-[clamp(.88rem,2.5vw,1rem)] text-pri-cream/65">
                 The assessment includes {QUESTIONS.length} questions across 6
-                dimensions. No right answers. What you get at the end is the honest picture of where you actually are, not where you wish you were.
+                dimensions. No right answers. The result can help you identify questions to raise with a clinician.
               </p>
               <div className="my-6 grid grid-cols-[repeat(auto-fit,minmax(80px,1fr))] gap-px border border-pri-cream/10 bg-pri-cream/8">
                 {(Object.keys(DIM_LABELS) as DimKey[]).map((d) => (
