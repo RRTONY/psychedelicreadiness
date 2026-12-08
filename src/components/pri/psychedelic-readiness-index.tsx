@@ -26,6 +26,7 @@ import {
 import { MEDICINE_IMAGES } from "@/lib/content/pri-medicine-images";
 import { getMedicineWithSafety, computeScores, isComplete, TAG_CLASS, DEFAULT_TAG_CLASS } from "@/lib/content/pri-shared";
 import { DisclaimerGate } from "@/components/pri/disclaimer-gate";
+import { PRI_WAIVER_KEY, PRI_WAIVER_VALUE } from "@/lib/content/pri-waiver";
 // Opens only when a medicine is tapped; loading it then keeps it (and its correction form) out of
 // the page's first load (Lighthouse, 2026-10-08).
 const MedicineModal = dynamic(() => import("@/components/pri/medicine-modal").then((m) => m.MedicineModal), { ssr: false });
@@ -44,22 +45,22 @@ function DimIcon({ dim, className }: { dim: DimKey; className: string }) {
   return <Icon aria-hidden="true" className={className} />;
 }
 
-// ── Consent store (sessionStorage-backed boolean) ──
+// ── Waiver store (localStorage-backed boolean) ──
 // Hydration-safe read via useSyncExternalStore, same idiom established in
-// `collection-explorer.tsx` — legacy's `useState(() => sessionStorage...)`
-// initializer would crash during SSR (sessionStorage doesn't exist on the
-// server) and is a real hydration-mismatch source besides.
+// `collection-explorer.tsx` — a `useState(() => localStorage...)` initializer would crash
+// during SSR (no storage on the server) and is a real hydration-mismatch source besides.
+// The choice is remembered per browser (owner, 2026-12-08).
 const consentListeners = new Set<() => void>();
 function readConsent(): boolean {
   try {
-    return sessionStorage.getItem("pri-consent") === "true";
+    return localStorage.getItem(PRI_WAIVER_KEY) === PRI_WAIVER_VALUE;
   } catch {
     return false;
   }
 }
 function writeConsent() {
   try {
-    sessionStorage.setItem("pri-consent", "true");
+    localStorage.setItem(PRI_WAIVER_KEY, PRI_WAIVER_VALUE);
   } catch {
     // ignore
   }
@@ -135,10 +136,10 @@ type AppState = "intro" | "quiz" | "pathway" | "results";
 // consistent with the rest of this migration:
 // - `trpc.pri.submitConsent` / `trpc.pri.submitCorrection` /
 //   `trpc.assessments.submit` (three backend mutations never built) were all
-//   dropped at first. Since 2026-10-10 consent and corrections save to Supabase
-//   again (`disclaimer-gate.tsx` and `correction-form.tsx`, through
-//   src/app/forms/actions.ts); consent is still kept in `sessionStorage`
-//   for the page's gating too. The results page's "connect you with a vetted
+//   dropped at first. Corrections go through `correction-form.tsx` and
+//   src/app/forms/actions.ts. Since 2026-12-08 the "Before You Go In" gate is a one-time waiver
+//   (`disclaimer-gate.tsx`, `pri-waiver.ts`) remembered in `localStorage` under `pri-waiver-v1`;
+//   nothing is sent or stored on a server. The results page's "connect you with a vetted
 //   facility" referral card was removed (QA, 2026-11-13, approved): it
 //   contradicted the disclaimer's "We are not sending you anywhere". Legacy's correction
 //   form's error path was a real fake-success bug ("still show success for
@@ -172,9 +173,9 @@ export function PsychedelicReadinessIndex() {
   // null = not answered yet. Every question needs an explicit answer before a personal score
   // (2026-11-11 audit: untouched sliders used to count as a 5).
   const [answers, setAnswers] = useState<(number | null)[]>(() => new Array(QUESTIONS.length).fill(null));
-  // Set when the last pathway question sends a not-yet-consented visitor to the disclaimer, so
-  // consenting there (and only there) opens the results. Consenting to browse a medicine doesn't.
-  const [resultsAfterConsent, setResultsAfterConsent] = useState(false);
+  // Set when "Begin Assessment" sends a not-yet-agreed visitor to the waiver, so agreeing there
+  // (and only there) starts the assessment. Agreeing to open a medicine card doesn't.
+  const [startAfterConsent, setStartAfterConsent] = useState(false);
   const [pathwayAnswers, setPathwayAnswers] = useState<Record<string, number>>(() => Object.fromEntries(PATHWAY_QUESTIONS.map((q) => [q.id, 5])));
   const [currentPathwayQ, setCurrentPathwayQ] = useState(0);
   const [selectedMedicine, setSelectedMedicine] = useState<MedicineWithSafety | null>(null);
@@ -243,14 +244,11 @@ export function PsychedelicReadinessIndex() {
       // Can't normally happen (Next needs an answer), but never score a partial set.
       setState("quiz");
       setCurrentQ(Math.max(0, answers.indexOf(null)));
-    } else if (!hasConsent) {
-      setResultsAfterConsent(true);
-      setShowDisclaimer(true);
     } else {
       setState("results");
       setTimeout(() => assessmentRef.current?.scrollIntoView({ behavior: "smooth" }), 100);
     }
-  }, [currentPathwayQ, hasConsent, answers]);
+  }, [currentPathwayQ, answers]);
 
   const prevPathwayQuestion = useCallback(() => {
     if (currentPathwayQ > 0) {
@@ -264,22 +262,26 @@ export function PsychedelicReadinessIndex() {
   const handleConsentComplete = useCallback(() => {
     writeConsent();
     setShowDisclaimer(false);
-    // Consent given to browse a medicine opens that medicine (see the hasConsent check below),
-    // never a personal result built from unanswered questions.
-    if (!resultsAfterConsent || !isComplete(answers)) return;
-    setResultsAfterConsent(false);
-    setState("results");
+    // Agreeing to open a medicine card opens that card (see the hasConsent check below).
+    if (!startAfterConsent) return;
+    setStartAfterConsent(false);
+    setState("quiz");
     setTimeout(() => assessmentRef.current?.scrollIntoView({ behavior: "smooth" }), 100);
-  }, [resultsAfterConsent, answers]);
+  }, [startAfterConsent]);
 
   const prevQuestion = useCallback(() => {
     if (currentQ > 0) setCurrentQ((q) => q - 1);
   }, [currentQ]);
 
   const startQuiz = useCallback(() => {
+    if (!hasConsent) {
+      setStartAfterConsent(true);
+      setShowDisclaimer(true);
+      return;
+    }
     setState("quiz");
     setTimeout(() => assessmentRef.current?.scrollIntoView({ behavior: "smooth" }), 100);
-  }, []);
+  }, [hasConsent]);
 
   const resetQuiz = useCallback(() => {
     setCurrentQ(0);
@@ -1074,36 +1076,28 @@ export function PsychedelicReadinessIndex() {
           )}
 
           {/* RESULTS */}
-          {state === "results" && results && results.hardStops.length > 0 && (
+          {state === "results" && results && (
             <div className="px-5">
-              {/* Paused: a hard-stop answer means no overall score, no matches and no sequence. */}
-              <div className="mt-8 mb-8 border border-[#E07A80]/40 bg-[#E07A80]/10 p-[clamp(1.25rem,3vw,1.75rem)]">
-                <div className="mb-2 flex items-center gap-1.5 text-xs font-extrabold tracking-[0.14em] text-[#E07A80] uppercase">
-                  <Ban aria-hidden="true" className="size-4 shrink-0" />
-                  {results.hardStops.length > 1 ? MULTIPLE_RED.label : ANY_RED.label}
+              {/* Medical-check answers are information, never a gate (owner, 2026-12-08): results always show. */}
+              {results.hardStops.length > 0 && (
+                <div className="mt-8 border border-[#E07A80]/40 bg-[#E07A80]/10 p-[clamp(1.25rem,3vw,1.75rem)]">
+                  <div className="mb-2 flex items-center gap-1.5 text-xs font-extrabold tracking-[0.14em] text-[#E07A80] uppercase">
+                    <Ban aria-hidden="true" className="size-4 shrink-0" />
+                    {results.hardStops.length > 1 ? MULTIPLE_RED.label : ANY_RED.label}
+                  </div>
+                  <h3 className="mb-3 font-heading text-[clamp(1.2rem,3vw,1.6rem)] leading-[1.3] text-pri-cream">Medical-check answers to review with a clinician</h3>
+                  <p className="mb-2 text-[clamp(.85rem,2.5vw,.95rem)] leading-[1.6] text-pri-cream/80">{ANY_RED.meaning}</p>
+                  {results.hardStops.length > 1 && <p className="mb-2 text-[clamp(.85rem,2.5vw,.95rem)] leading-[1.6] text-pri-cream/80">{MULTIPLE_RED.meaning}</p>}
+                  <p className="mt-4 mb-2 text-[.82rem] font-bold text-pri-cream">Bring these answers to a licensed clinician:</p>
+                  <ul className="list-disc space-y-1.5 pl-5 text-[.85rem] leading-[1.5] text-pri-cream/75">
+                    {results.hardStops.map((q) => (
+                      <li key={q.text}>
+                        <span className="text-pri-cream/60">{q.category}:</span> {q.text}
+                      </li>
+                    ))}
+                  </ul>
                 </div>
-                <h3 className="mb-3 font-heading text-[clamp(1.2rem,3vw,1.6rem)] leading-[1.3] text-pri-cream">Your score is paused</h3>
-                <p className="mb-2 text-[clamp(.85rem,2.5vw,.95rem)] leading-[1.6] text-pri-cream/80">{ANY_RED.meaning}</p>
-                {results.hardStops.length > 1 && <p className="mb-2 text-[clamp(.85rem,2.5vw,.95rem)] leading-[1.6] text-pri-cream/80">{MULTIPLE_RED.meaning}</p>}
-                <p className="mt-4 mb-2 text-[.82rem] font-bold text-pri-cream">Bring these answers to a licensed clinician:</p>
-                <ul className="list-disc space-y-1.5 pl-5 text-[.85rem] leading-[1.5] text-pri-cream/75">
-                  {results.hardStops.map((q) => (
-                    <li key={q.text}>
-                      <span className="text-pri-cream/60">{q.category}:</span> {q.text}
-                    </li>
-                  ))}
-                </ul>
-              </div>
-              <div className="flex flex-wrap justify-center gap-3 pb-8">
-                <button onClick={resetQuiz} className="border-[1.5px] border-pri-cream/20 px-6 py-3 text-sm font-bold text-pri-cream uppercase">
-                  Retake Assessment
-                </button>
-              </div>
-            </div>
-          )}
-
-          {state === "results" && results && results.hardStops.length === 0 && (
-            <div className="px-5">
+              )}
               <div className="mb-8 border-b border-pri-cream/8 pt-8 pb-10 text-center">
                 <div className="text-xs font-extrabold tracking-[0.14em] text-pri-purple-light uppercase">Where You Stand</div>
                 <div className="my-2 font-heading text-[clamp(4rem,12vw,6rem)] leading-none font-black text-pri-purple-light">{results.overall}</div>
@@ -1282,7 +1276,7 @@ export function PsychedelicReadinessIndex() {
 
       {selectedMedicine && <MedicineModal medicine={selectedMedicine} onClose={() => setSelectedMedicine(null)} isSaved={savedMeds.includes(selectedMedicine.id)} onToggleSaved={toggleSaved} />}
     </div>
-    {results && results.hardStops.length === 0 && reportDate && (
+    {results && reportDate && (
       <PriReport results={results} date={reportDate} savedMeds={MEDICINES.filter((m) => savedMeds.includes(m.id))} />
     )}
     </>

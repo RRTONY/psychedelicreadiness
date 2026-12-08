@@ -44,16 +44,14 @@ expect "$PR/no-such-page-site-watch" 404
 expect "$PR/psychedelic-readiness-index" 308 "$PR/"
 expect "$PR/medicine" 308 "$PR/"
 expect "$PR/heroes" 308 "$TG/the-territory"
-# INTENTIONAL SAFETY HOLD, NOT AN ERROR: PASS when the ibogaine deep link displays
-# 'Temporary safety hold' and does NOT offer 'Begin Assessment'. FAIL if the hold
-# disappears, because that would reopen an assessment before medical review.
-# Incident history: PR #8 accidentally removed this gate. PR #11 corrected the
-# inverted monitor expectations; PR #12 restored the gate on the live site.
-# The 14 medicines lacking reviewed safety data also stay held.
-# Do not suppress failures from these checks: a missing hold is a real regression.
-page_has "$PR/?m=ibogaine" "Temporary safety hold"
-page_lacks "$PR/?m=ibogaine" "Begin Assessment"
-page_has "$PR/?m=kanna" "Temporary safety hold"
+# SAFETY HOLD RELEASED 2026-12-08 (owner, Tony: #webmaster ts 1796706922.169539). Every ?m= link,
+# ibogaine and the 14 medicines without reviewed safety data included, opens the full index; a
+# one-time waiver (client-side, remembered in the browser) replaces the hold. FAIL if the hold
+# page comes back, or if the index stops rendering for these links.
+page_lacks "$PR/?m=ibogaine" "Temporary safety hold"
+page_has "$PR/?m=ibogaine" "Substances and protocols"
+page_lacks "$PR/?m=kanna" "Temporary safety hold"
+page_has "$PR/?m=kanna" "Substances and protocols"
 page_lacks "$PR/?m=psilocybin" "Temporary safety hold"
 if curl -sI --max-time 30 "$PR/" | grep -qi "x-robots-tag: noindex"; then
   bad "$PR/" "hidden from Google (noindex) again; it was lifted on 2026-11-20"

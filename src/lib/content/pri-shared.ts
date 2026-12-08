@@ -80,7 +80,7 @@ export function computeScores(answers: readonly (number | null | undefined)[]): 
   level: ReadinessLevel;
   topMatches: ScoredMedicine[];
   sequence: { icon: LucideIcon; name: string; time: string; why: string; cost: string }[];
-  /** Hard-stop statements not cleared. When non-empty the UI must not show the scores. */
+  /** Hard-stop statements not cleared. Shown as a medical-check notice beside the scores; never a gate (owner, 2026-12-08). */
   hardStops: Question[];
 } {
   const dims: Record<DimKey, number[]> = { medical: [], pharmacological: [], psychological: [], intention: [], setting: [], integration: [] };
