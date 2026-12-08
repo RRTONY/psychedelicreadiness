@@ -3,7 +3,12 @@
 > The main project file. Read the "Current status" block at the start of every session and update
 > it (plus the items you finished) at the end.
 
-## Current status — 2026-11-23
+## Current status
+
+- Homepage audit in PR #18. Poison warnings, emergency directions, clinical source links, and financial disclosures are staged for review. The interaction matrix continues to use conservative hard stops. Existing assessment safety holds stay in place.
+- Pending: production publication, visual QA, and approved images for remaining reference cards.
+
+## Earlier status — 2026-11-23
 
 **Site-watch hold classification, incident record (PR #13, documentation only, pending review):**
 - [x] Intentional ibogaine hold is a PASS condition: `/?m=ibogaine` shows `Temporary safety hold` and has no `Begin Assessment` button. Kanna and 14 medicines without reviewed safety data remain held. Never suppress a missing hold, because that is a genuine safety regression.
