@@ -117,25 +117,10 @@ function getSavedServerSnapshot(): string[] {
   return EMPTY_SAVED as string[];
 }
 
+const SUBSTANCE_COUNT = MEDICINES.filter((medicine) => medicine.id !== "microdose").length;
+
 type AppState = "intro" | "quiz" | "pathway" | "results";
 
-
-const PHILOSOPHY_PARAGRAPHS = [
-  { text: "The diode of perception tethering movement to bone accelerates the other fundamental processes of life.", italic: false },
-  {
-    text: "Beyond hunger, what you think of as necessity or craving is automatically fulfilled in the quickening of the senses — as spirit reaches in to taste the body.",
-    italic: true,
-  },
-  { text: "Things of the past and future, things that you touch for pleasure — the pleasure is what electrical current you offer that thing.", italic: false },
-  {
-    text: "If it is a living body — animal or human — it knows your love as you embrace its presence with your energetic breath: the waves of awareness stemming from that which you control your body from spirit.",
-    italic: true,
-  },
-  {
-    text: "The sharpening of will takes place as the simplicity of life — the places where your awareness cannot escape the body to forget itself in idle pastures, but remains alive in the sensation of time slowing across the curve of heartbeat weaving breath.",
-    italic: false,
-  },
-];
 
 // Ported from legacy client/src/pages/pri/PsychedelicReadinessIndex.tsx —
 // the real 39-medicine pharmacopoeia, real 50+ question / 6-domain
@@ -179,7 +164,7 @@ const PHILOSOPHY_PARAGRAPHS = [
 //   to 39 entries, but every hardcoded "26" in legacy's copy (hero subhead,
 //   grid heading, stats bar, alt text) was never updated to match — same
 //   class of bug as BrewSoul's stale "103 Coffees" label fixed earlier in
-//   this migration. Replaced with `MEDICINES.filter((medicine) => !medicine.name.startsWith("Microdosing Protocol")).length` everywhere so it can't
+//   this migration. Replaced with `SUBSTANCE_COUNT` everywhere so it can't
 //   drift again.
 export function PsychedelicReadinessIndex() {
   const [state, setState] = useState<AppState>("intro");
@@ -420,7 +405,7 @@ export function PsychedelicReadinessIndex() {
       {/* ── STATS BAR ── */}
       <div className="mx-5 grid grid-cols-[repeat(auto-fit,minmax(120px,1fr))] border-y border-pri-border">
         {[
-          { n: String(MEDICINES.filter((medicine) => !medicine.name.startsWith("Microdosing Protocol")).length), l: "Substances" },
+          { n: String(SUBSTANCE_COUNT), l: "Substances" },
           { n: String(QUESTIONS.length), l: "Quiz Questions" },
           { n: "6", l: "Domains" },
         ].map((s) => (
@@ -445,7 +430,7 @@ export function PsychedelicReadinessIndex() {
               <span className="block h-0.5 w-6 bg-pri-purple" />
               The Pharmacopoeia
             </div>
-            <h2 className="font-heading text-[clamp(1.5rem,4vw,2.8rem)] text-pri-ink">{MEDICINES.filter((medicine) => !medicine.name.startsWith("Microdosing Protocol")).length} Substances</h2>
+            <h2 className="font-heading text-[clamp(1.5rem,4vw,2.8rem)] text-pri-ink">Substances and protocols</h2>
           </div>
           <div className="flex items-center gap-3">
             <button
@@ -804,7 +789,6 @@ export function PsychedelicReadinessIndex() {
                 <div key={drug} className="bg-[#0A0F1E]/40 p-5">
                   <div className="mb-1 font-extrabold text-pri-cream capitalize">{drug}</div>
                   <div className="mb-0.5 text-[.78rem] text-pri-cream/50">Half-life: {info.halfLife}</div>
-                  <div className="mb-1.5 text-[.78rem] text-pri-cream/50"><span>Medication changes require an individualized plan.</span></div>
                   <div className="text-[.78rem] leading-[1.5] text-[#f97316]">{info.note}</div>
                 </div>
               ))}
