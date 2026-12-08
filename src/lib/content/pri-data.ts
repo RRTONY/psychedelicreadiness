@@ -165,7 +165,7 @@ export const HARD_STOP_MEANING =
 /** Wash-out guidance for MAO-B inhibitors */
 export const MAOB_WASHOUT = {
   selegiline: { halfLife: "~10 hours", recoveryTime: "2–3 weeks (irreversible MAO inhibition)", note: "Cessation must be supervised by neurologist — abrupt discontinuation in Parkinson's patients carries serious risk" },
-  rasagiline: { halfLife: "3 hours (mean at steady state, U.S. prescribing information)", recoveryTime: "2–3 weeks (irreversible)", note: "Irreversible MAO-B inhibition outlasts the plasma half-life. Consult your neurologist before changing treatment." },
+  rasagiline: { halfLife: "0.6–2 hours terminal (EMA); 3 hours mean at steady state (U.S. label)", recoveryTime: "2–3 weeks (irreversible)", note: "Irreversible MAO-B inhibition outlasts the plasma half-life. Consult your neurologist before changing treatment." },
   safinamide: { halfLife: "~20–26 hours", recoveryTime: "1–2 weeks (reversible)", note: "Newer agent with reversible MAO-B inhibition. Shorter recovery but still requires medical supervision" },
 };
 
