@@ -1,0 +1,17 @@
+{
+  "key": "20261208-i9gtgi",
+  "title": "Psychedelic Readiness homepage safety and disclosure corrections",
+  "request": "Fix the listed audit findings on both homepages, with psychedelic safety and disclosure first.",
+  "understoodAs": "Update homepage poison and emergency warnings, medication evidence and sources, founder and former investment disclosures, and the audited homepage copy and readability.",
+  "appliesTo": "both",
+  "requestedBy": {
+    "name": "Tony Greenberg",
+    "email": "t@ramprate.com"
+  },
+  "status": "draft",
+  "createdAt": "2026-12-08T04:08:56.972Z",
+  "branch": null,
+  "prNumber": null,
+  "undoes": null,
+  "conversationUrl": null
+}
