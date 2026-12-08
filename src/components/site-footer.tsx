@@ -12,7 +12,7 @@ export function SiteFooter() {
             <span className="font-heading text-lg font-semibold">Psychedelic Readiness</span>
           </Link>
           <p className="mt-3 max-w-xs text-sm/relaxed text-pri-cream/60">
-            An honest map of where you stand before you walk into territory that rewards preparation.
+            An educational guide to psychedelic risks and medication interactions.
           </p>
         </div>
 
