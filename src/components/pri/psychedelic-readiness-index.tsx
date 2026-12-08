@@ -505,8 +505,12 @@ export function PsychedelicReadinessIndex() {
                     <div className="absolute inset-0 bg-linear-to-b from-transparent from-20% to-pri-parchment" />
                   </div>
                 )}
+                {!MEDICINE_IMAGES[m.id] && (
+                  <div aria-hidden="true" className="flex h-20 items-center justify-center bg-pri-cream">
+                    <m.icon className="size-8 text-pri-purple" />
+                  </div>
+                )}
                 <div className="px-4 pt-3 pb-5">
-                  <m.icon aria-hidden="true" className="mb-2 size-6 text-pri-purple" />
                   <div className="mb-1.5 h-0.75 bg-pri-border">
                     <div className={`h-full ${m.intensity > 0.8 ? "bg-[#C62828]" : m.intensity > 0.5 ? "bg-[#E65100]" : "bg-[#6B8F71]"}`} style={{ width: `${m.intensity * 100}%` }} />
                   </div>
@@ -1220,6 +1224,7 @@ export function PsychedelicReadinessIndex() {
           <ul className="mt-3 list-disc space-y-2 pl-5">
             <li><a className="underline" href="https://calpoison.org/content/anticholinergic-plants">California Poison Control: Datura and Brugmansia poisoning</a></li>
             <li><a className="underline" href="https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=fdebcedc-1b5e-4803-9617-58d705cda726">DailyMed: rasagiline prescribing information</a></li>
+            <li><a className="underline" href="https://pmc.ncbi.nlm.nih.gov/articles/PMC7678905/">Systematic review: pharmacological interactions of ayahuasca compounds</a></li>
             <li><a className="underline" href="https://doi.org/10.1177/0269881108093587">Johnson, Richards and Griffiths: safety guidelines for human hallucinogen research</a></li>
             <li><a className="underline" href="https://doi.org/10.1007/s00228-026-04241-1">European Journal of Clinical Pharmacology: ibogaine cardiac safety evidence</a></li>
           </ul>
