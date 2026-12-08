@@ -8,11 +8,126 @@
     "name": "Tony Greenberg",
     "email": "t@ramprate.com"
   },
-  "status": "draft",
+  "status": "ready_for_review",
   "createdAt": "2026-12-08T04:08:56.972Z",
   "branch": "admin/mcp-20261208-i9gtgi",
   "prNumber": 18,
   "undoes": null,
   "conversationUrl": null,
-  "lastEditedAt": "2026-12-08T04:17:15.864Z"
+  "lastEditedAt": "2026-12-08T04:17:15.864Z",
+  "lint": {
+    "headSha": "a219afe79275e12ec279a464dccc2b0e43ec97fa",
+    "files": [
+      {
+        "path": "__tests__/app/page.test.tsx",
+        "errors": 0,
+        "warnings": 0,
+        "couldNotRun": null
+      },
+      {
+        "path": "__tests__/components/pri/psychedelic-readiness-index.test.tsx",
+        "errors": 0,
+        "warnings": 0,
+        "couldNotRun": null
+      },
+      {
+        "path": "src/app/layout.tsx",
+        "errors": 0,
+        "warnings": 0,
+        "couldNotRun": null
+      },
+      {
+        "path": "src/app/page.tsx",
+        "errors": 0,
+        "warnings": 0,
+        "couldNotRun": null
+      },
+      {
+        "path": "src/components/pri/psychedelic-readiness-index.tsx",
+        "errors": 0,
+        "warnings": 0,
+        "couldNotRun": null
+      },
+      {
+        "path": "src/components/site-footer.tsx",
+        "errors": 0,
+        "warnings": 0,
+        "couldNotRun": null
+      },
+      {
+        "path": "src/lib/content/pri-data.ts",
+        "errors": 0,
+        "warnings": 0,
+        "couldNotRun": null
+      }
+    ]
+  },
+  "summary": "Adds front-page poison and emergency warnings, sources, medication guidance, and the ImpactSoul founder and former investor disclosures. Simplifies the homepage and takes the philosophy out of the assessment flow.",
+  "beforeAfter": [
+    {
+      "_key": "a1b5cd15584f",
+      "label": "Homepage heading",
+      "before": "Find My Medicine",
+      "after": "Psychedelic Readiness Index"
+    },
+    {
+      "_key": "9ae8d91c1d80",
+      "label": "ImpactSoul",
+      "before": "Get Your ImpactSoul Score",
+      "after": "About ImpactSoul and our disclosures"
+    }
+  ],
+  "files": [
+    {
+      "_key": "4c1d4c50255c",
+      "path": "PROJECT-STATUS.md",
+      "status": "modified"
+    },
+    {
+      "_key": "a90944306dbe",
+      "path": "__tests__/app/page.test.tsx",
+      "status": "modified"
+    },
+    {
+      "_key": "fb54286e42d6",
+      "path": "__tests__/components/pri/psychedelic-readiness-index.test.tsx",
+      "status": "modified"
+    },
+    {
+      "_key": "23299ebc0873",
+      "path": "src/app/layout.tsx",
+      "status": "modified"
+    },
+    {
+      "_key": "1c13491aa69b",
+      "path": "src/app/page.tsx",
+      "status": "modified"
+    },
+    {
+      "_key": "d7ae0ec7a0d0",
+      "path": "src/components/pri/psychedelic-readiness-index.tsx",
+      "status": "modified"
+    },
+    {
+      "_key": "3127edfd5bac",
+      "path": "src/components/site-footer.tsx",
+      "status": "modified"
+    },
+    {
+      "_key": "d3bea88a7716",
+      "path": "src/lib/content/pri-data.ts",
+      "status": "modified"
+    }
+  ],
+  "areas": [
+    "Behind-the-scenes file: PROJECT-STATUS.md",
+    "Behind-the-scenes file: __tests__/app/page.test.tsx",
+    "Behind-the-scenes file: __tests__/components/pri/psychedelic-readiness-index.test.tsx",
+    "Frame around every page",
+    "Home page",
+    "Shared section \"psychedelic-readiness-index\" (may appear on several pages)",
+    "Site footer (every page)",
+    "Site data \"pri-data\" (quizzes, directories, page text)"
+  ],
+  "submittedAt": "2026-12-08T04:17:59.346Z"
 }
