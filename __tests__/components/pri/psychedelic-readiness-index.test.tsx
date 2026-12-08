@@ -20,7 +20,6 @@ const esc = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 const card = (name: string) => screen.getAllByRole("button", { name: new RegExp(`^(Open|Compare) ${esc(name)}`) })[0];
 
 async function startQuiz(user: User) {
-  await user.click(button(/see where you actually stand/i));
   await user.click(button(new RegExp(`begin ${QUESTIONS.length}-question assessment`, "i")));
 }
 
@@ -63,11 +62,11 @@ describe("PsychedelicReadinessIndex", { timeout: 120000 }, () => {
     vi.mocked(submitPriConsent).mockResolvedValue({ ok: true });
   });
 
-  it("shows every medicine and walks philosophy, intro, then the first question", async () => {
+  it("shows every medicine and walks the intro to the first question", async () => {
     const user = userEvent.setup();
     render(<PsychedelicReadinessIndex />);
-    expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent(/Find My\s*Medicine/);
-    expect(screen.getByRole("heading", { name: `${MEDICINES.length} Substances` })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent("Psychedelic Readiness Index");
+    expect(screen.getByRole("heading", { name: "Substances and protocols" })).toBeInTheDocument();
     await startQuiz(user);
     expect(screen.getByText(QUESTIONS[0].text)).toBeInTheDocument();
     expect(screen.getByRole("slider")).toHaveValue("5");
@@ -79,9 +78,9 @@ describe("PsychedelicReadinessIndex", { timeout: 120000 }, () => {
     render(<PsychedelicReadinessIndex />);
     await startQuiz(user);
     fireEvent.change(screen.getByRole("slider"), { target: { value: "10" } });
-    expect(screen.getByText(`... ${SLIDER_LABELS[4]}`, { exact: false })).toBeInTheDocument();
+    expect(screen.getByText(`· ${SLIDER_LABELS[4]}`, { exact: false })).toBeInTheDocument();
     fireEvent.change(screen.getByRole("slider"), { target: { value: "1" } });
-    expect(screen.getByText(`... ${SLIDER_LABELS[0]}`, { exact: false })).toBeInTheDocument();
+    expect(screen.getByText(`· ${SLIDER_LABELS[0]}`, { exact: false })).toBeInTheDocument();
     await user.click(button(/^next$/i));
     expect(screen.getByText(`2 / ${QUESTIONS.length}`)).toBeInTheDocument();
     await user.click(button(/back/i));
@@ -296,7 +295,7 @@ describe("PsychedelicReadinessIndex", { timeout: 120000 }, () => {
     localStorage.setItem("pri-saved-medicines", JSON.stringify([MEDICINES[0].id]));
     sessionStorage.setItem("pri-consent", "true");
     const html = renderToString(<PsychedelicReadinessIndex />);
-    expect(html.replace(/<!-- -->/g, "")).toContain(`${MEDICINES.length} Substances`);
+    expect(html.replace(/<!-- -->/g, "")).toContain("Substances and protocols");
     // The server snapshot is empty, so no shortlist is rendered even though the browser has one.
     expect(html).not.toContain("My Saved Medicines");
   });

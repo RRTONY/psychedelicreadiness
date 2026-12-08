@@ -9,9 +9,9 @@ import { SAFETY_DATA } from "@/lib/content/pri-safety-data";
 // stateful (a single state machine drives the whole page), so this route
 // is just metadata plus the client-island mount point.
 export const metadata: Metadata = {
-  title: "Psychedelic Readiness Index — Find Your Medicine",
+  title: "Psychedelic Readiness Index",
   description:
-    "39 substances. 50+ readiness questions. 6 domains. MAO-B interaction matrix. An honest map of where you stand before you walk into territory that rewards preparation.",
+    "An educational guide to psychedelic risks, medication interactions, and questions to discuss with a clinician.",
   alternates: { canonical: "/" },
   openGraph: { ...SITE_OPEN_GRAPH, url: "/" },
 };

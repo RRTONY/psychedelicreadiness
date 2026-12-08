@@ -25,7 +25,7 @@ const sourceSans3 = Source_Sans_3({
 
 const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://psychedelicreadiness.com";
 const description =
-  "39 substances. 50+ readiness questions. 6 domains. An honest map of where you stand before you walk into territory that rewards preparation.";
+  "An educational guide to psychedelic risks, medication interactions, and questions to discuss with a clinician.";
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
