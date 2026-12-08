@@ -53,16 +53,27 @@ describe("DisclaimerGate (the one-time waiver)", () => {
 
   it("moves focus into the dialog on open and keeps Tab and Shift+Tab inside it", async () => {
     const user = userEvent.setup();
-    render(<DisclaimerGate onConsent={vi.fn()} />);
+    // A focusable element outside the gate: if the trap fails, focus would land here.
+    render(
+      <>
+        <DisclaimerGate onConsent={vi.fn()} />
+        <button>outside</button>
+      </>,
+    );
+    const outside = screen.getByText("outside");
     const box = screen.getByRole("checkbox", { name: "I understand and agree" });
     expect(box).toHaveFocus();
     await user.click(box); // Continue is now enabled
     await user.tab(); // checkbox -> Continue
     expect(proceed()).toHaveFocus();
-    await user.tab(); // wraps to the first link
+    await user.tab(); // wraps to the first link, not to "outside"
     expect(screen.getByRole("link", { name: "Disclaimer" })).toHaveFocus();
-    await user.tab({ shift: true }); // wraps back to Continue
+    expect(outside).not.toHaveFocus();
+    await user.tab({ shift: true }); // from the first stop (Disclaimer) wraps to Continue, not "outside"
     expect(proceed()).toHaveFocus();
+    expect(outside).not.toHaveFocus();
+    await user.tab({ shift: true }); // and from Continue steps back to the checkbox
+    expect(box).toHaveFocus();
   });
 
   it("stays open and keeps focus inside on Escape", async () => {
