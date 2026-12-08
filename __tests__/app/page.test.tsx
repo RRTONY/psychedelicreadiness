@@ -34,8 +34,8 @@ describe("/ (the Psychedelic Readiness Index)", () => {
     expect(screen.queryByRole("heading", { name: "This assessment is temporarily unavailable" })).not.toBeInTheDocument();
   });
   it("has its own title, description and canonical", () => {
-    expect(metadata.title).toBe("Psychedelic Readiness Index — Find Your Medicine");
-    expect(metadata.description).toMatch(/^39 substances\. 50\+ readiness questions\. 6 domains\./);
+    expect(metadata.title).toBe("Psychedelic Readiness Index");
+    expect(metadata.description).toMatch(/^An educational guide to psychedelic risks/);
     expect(metadata.openGraph).toMatchObject({ url: "/", siteName: "Psychedelic Readiness Index", type: "website" });
     expect(metadata.alternates?.canonical).toBe("/");
   });
@@ -43,17 +43,19 @@ describe("/ (the Psychedelic Readiness Index)", () => {
   it("renders one H1 and the disclaimer", async () => {
     render(await PsychedelicReadinessIndexPage({ searchParams: Promise.resolve({}) }));
     expect(screen.getAllByRole("heading", { level: 1 })).toHaveLength(1);
-    expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent("Find MyMedicine");
-    expect(screen.getByText(/This is not medical advice\. Not a doctor\. Not Reddit\. Not gossip\./)).toBeInTheDocument();
+    expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent("Psychedelic Readiness Index");
+    expect(screen.getByText(/This educational tool cannot establish medical safety/)).toBeInTheDocument();
   });
 
   it("lists the medicines and the interaction sections in the HTML", async () => {
     const { container } = render(await PsychedelicReadinessIndexPage({ searchParams: Promise.resolve({}) }));
-    expect(screen.getByRole("heading", { level: 2, name: `${MEDICINES.length} Substances` })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { level: 2, name: "Substances and protocols" })).toBeInTheDocument();
     expect(screen.getByRole("heading", { level: 2, name: "MAO-B Interaction Matrix" })).toBeInTheDocument();
     expect(screen.getByRole("heading", { level: 2, name: "Medication Interaction Guide" })).toBeInTheDocument();
     expect(container.textContent).toContain("Psilocybin Mushrooms");
     expect(container.textContent).toContain("Ayahuasca");
+    expect(screen.getAllByText("Poison hazard. Anticholinergic deliriant. Do not ingest.")).toHaveLength(2);
+    expect(screen.getAllByRole("link", { name: "call 911" })[0]).toHaveAttribute("href", "tel:911");
   });
 
   it("starts the assessment and moves through questions with Next and Back", async () => {
@@ -80,8 +82,8 @@ describe("/ (the Psychedelic Readiness Index)", () => {
 
   it("links to the medicines anchor, the philosophy and ImpactSoul", async () => {
     render(await PsychedelicReadinessIndexPage({ searchParams: Promise.resolve({}) }));
-    expect(screen.getByRole("link", { name: /Explore Medicines/ })).toHaveAttribute("href", "#medicines");
-    expect(screen.getByRole("link", { name: /Read the full philosophy/ })).toHaveAttribute("href", "https://tonygreenberg.com/the-philosophy");
-    expect(screen.getByRole("link", { name: /Get Your ImpactSoul Score/ })).toHaveAttribute("href", "https://impactsoul.is");
+    expect(screen.getByRole("link", { name: /Browse the reference guide/ })).toHaveAttribute("href", "#medicines");
+    expect(screen.getByRole("link", { name: /The Diode of Perception/ })).toHaveAttribute("href", "https://tonygreenberg.com/the-philosophy");
+    expect(screen.getByRole("link", { name: /^ImpactSoul$/ })).toHaveAttribute("href", "https://impactsoul.is");
   });
 });
