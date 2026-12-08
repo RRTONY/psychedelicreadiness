@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useMemo, useRef, useState, useSyncExternalStore } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { flushSync } from "react-dom";
 import Image from "next/image";
 import Link from "next/link";
@@ -190,6 +190,10 @@ export function PsychedelicReadinessIndex() {
   }, []);
 
   const assessmentRef = useRef<HTMLDivElement>(null);
+  // After the waiver closes into the assessment, focus goes to the first question's slider (not
+  // back to "Begin Assessment", which is no longer on screen).
+  const sliderRef = useRef<HTMLInputElement>(null);
+  const focusSliderRef = useRef(false);
   const topRef = useRef<HTMLDivElement>(null);
 
   const results = useMemo(() => {
@@ -256,12 +260,20 @@ export function PsychedelicReadinessIndex() {
     }
   }, [currentPathwayQ]);
 
+  useEffect(() => {
+    if (state === "quiz" && focusSliderRef.current) {
+      focusSliderRef.current = false;
+      sliderRef.current?.focus({ preventScroll: true });
+    }
+  }, [state]);
+
   const handleConsentComplete = useCallback(() => {
     writeConsent();
     setShowDisclaimer(false);
     // Agreeing to open a medicine card opens that card (see the hasConsent check below).
     if (!startAfterConsent) return;
     setStartAfterConsent(false);
+    focusSliderRef.current = true;
     setState("quiz");
     setTimeout(() => assessmentRef.current?.scrollIntoView({ behavior: "smooth" }), 100);
   }, [startAfterConsent]);
@@ -967,6 +979,7 @@ export function PsychedelicReadinessIndex() {
                   <span className="text-xs font-bold tracking-[0.06em] text-pri-cream/60 uppercase">Most Likely</span>
                 </div>
                 <input
+                  ref={sliderRef}
                   type="range"
                   min={1}
                   max={10}

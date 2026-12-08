@@ -83,7 +83,7 @@ export function DisclaimerGate({ onConsent }: { onConsent: () => void }) {
 
         <div className="border-t-2 border-pri-border pt-6">
           <label className="mb-5 flex cursor-pointer items-start gap-3">
-            <input ref={checkboxRef} type="checkbox" checked={agreed} onChange={(e) => setAgreed(e.target.checked)} className="mt-1 size-5 accent-pri-purple" />
+            <input ref={checkboxRef} type="checkbox" checked={agreed} onChange={(e) => setAgreed(e.target.checked)} className="mt-1 size-5 accent-pri-purple focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-pri-purple" />
             <span className="text-[.95rem] leading-[1.6] font-semibold text-pri-ink">{PRI_WAIVER_CHECKBOX}</span>
           </label>
 

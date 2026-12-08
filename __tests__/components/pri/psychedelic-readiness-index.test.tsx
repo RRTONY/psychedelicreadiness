@@ -92,6 +92,8 @@ describe("PsychedelicReadinessIndex", { timeout: 120000 }, () => {
     await consent(user);
     expect(localStorage.getItem("pri-waiver-v1")).toBe("agreed");
     expect(screen.getByText(`1 / ${QUESTIONS.length}`)).toBeInTheDocument();
+    // Focus lands on the first question's slider, not back on "Begin Assessment".
+    expect(screen.getByRole("slider")).toHaveFocus();
 
     const value = cleared((i: number) => (i % 3 === 0 ? 9 : i % 3 === 1 ? 6 : 3));
     await finishQuiz(value);
