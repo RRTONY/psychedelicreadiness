@@ -117,7 +117,7 @@ function getSavedServerSnapshot(): string[] {
   return EMPTY_SAVED as string[];
 }
 
-type AppState = "philosophy" | "intro" | "quiz" | "pathway" | "results";
+type AppState = "intro" | "quiz" | "pathway" | "results";
 
 
 const PHILOSOPHY_PARAGRAPHS = [
@@ -179,10 +179,10 @@ const PHILOSOPHY_PARAGRAPHS = [
 //   to 39 entries, but every hardcoded "26" in legacy's copy (hero subhead,
 //   grid heading, stats bar, alt text) was never updated to match — same
 //   class of bug as BrewSoul's stale "103 Coffees" label fixed earlier in
-//   this migration. Replaced with `MEDICINES.length` everywhere so it can't
+//   this migration. Replaced with `MEDICINES.filter((medicine) => !medicine.name.startsWith("Microdosing Protocol")).length` everywhere so it can't
 //   drift again.
 export function PsychedelicReadinessIndex() {
-  const [state, setState] = useState<AppState>("philosophy");
+  const [state, setState] = useState<AppState>("intro");
   const [currentQ, setCurrentQ] = useState(0);
   // null = not answered yet. Every question needs an explicit answer before a personal score
   // (2026-11-11 audit: untouched sliders used to count as a 5).
@@ -373,7 +373,7 @@ export function PsychedelicReadinessIndex() {
       {/* Full-width background, text kept to the 900px column (owner, 2026-10-23). The site header is
           sticky and takes its own 4rem, so the hero fills the rest of the screen. */}
       <section className="relative flex min-h-[calc(100svh-4rem)] flex-col justify-center overflow-hidden px-5 pt-16 pb-16">
-        <div className="absolute inset-0 z-0 overflow-hidden opacity-30">
+        <div className="absolute inset-0 z-0 overflow-hidden opacity-15">
           <Image
             src="https://cdn.sanity.io/images/a3q1cyqs/production/1126cd46fd317e79cb543645ef44a536ae95f417-1920x1072.webp"
             alt="A figure meditating on a floating stone between ancient trees, under a spiral galaxy and sacred geometry, with glowing neural roots below"
@@ -388,24 +388,19 @@ export function PsychedelicReadinessIndex() {
         <div className="relative z-10 mx-auto w-full max-w-225">
           <div className="mb-4 flex items-center gap-2 text-xs font-bold tracking-[0.25em] text-pri-purple uppercase">
             <span className="block h-0.5 w-6 bg-pri-purple" />
-            Psychedelic Readiness Index
+            Education and harm reduction
           </div>
-          <h1 className="mb-6 font-heading text-[clamp(2.5rem,8vw,6rem)] leading-[1] font-black tracking-[-0.03em] text-pri-ink">
-            Find My
-            <br />
-            <em className="text-pri-purple not-italic">Medicine</em>
+          <h1 className="mb-6 font-heading text-[clamp(2.5rem,8vw,6rem)] leading-none font-black text-pri-ink">
+            Psychedelic Readiness Index
           </h1>
-          <p className="mb-4 max-w-140 text-[clamp(.95rem,2.5vw,1.1rem)] text-pri-brown">
-            {MEDICINES.length} substances. 50+ readiness questions. 6 domains. MAO-B interaction matrix. An honest map of where you stand ... before
-            you walk into territory that rewards preparation.
+          <p className="mb-4 max-w-140 text-lg text-pri-ink">
+            Explore the reference guide and use {QUESTIONS.length} questions across six domains to prepare for a conversation with a clinician.
           </p>
-
-          <div className="mb-6 max-w-140 border-l-3 border-pri-purple bg-pri-parchment px-4 py-3">
-            <div className="mb-0.5 text-xs font-bold tracking-[0.06em] text-pri-purple uppercase">Community-Aggregated Information</div>
-            <div className="text-[.82rem] leading-[1.6] text-pri-tan">
-              This is not medical advice. Not a doctor. Not Reddit. Not gossip. Curated from clinical research, harm reduction organizations, and
-              experienced practitioners. You proceed at your own risk.
-            </div>
+          <div className="mb-6 max-w-140 border-l-3 border-pri-purple bg-pri-parchment px-4 py-3 text-base text-pri-ink">
+            <p>This educational tool cannot establish medical safety. Do not stop or change prescribed medication to prepare for psychedelic use.</p>
+            <p className="mt-2">If you are pregnant, have a heart condition, or have a personal or family history of psychosis or bipolar disorder, consult a qualified clinician before considering use. Ibogaine can cause dangerous heart rhythm changes.</p>
+            <p className="mt-2 font-bold">For a medical emergency in the U.S., <a href="tel:911" className="underline">call 911</a>. For suspected poisoning, call <a href="tel:18002221222" className="underline">Poison Control at 1-800-222-1222</a>.</p>
+            <a href="#clinical-sources" className="mt-2 inline-block font-semibold underline">Safety and clinical sources</a>
           </div>
 
           <div className="flex flex-wrap gap-3">
@@ -416,7 +411,7 @@ export function PsychedelicReadinessIndex() {
               </span>
             </button>
             <a href="#medicines" className="border-[1.5px] border-pri-ink px-8 py-3.5 font-mono text-sm font-bold tracking-[0.05em] text-pri-ink uppercase">
-              Explore Medicines
+              Browse the reference guide
             </a>
           </div>
         </div>
@@ -425,10 +420,9 @@ export function PsychedelicReadinessIndex() {
       {/* ── STATS BAR ── */}
       <div className="mx-5 grid grid-cols-[repeat(auto-fit,minmax(120px,1fr))] border-y border-pri-border">
         {[
-          { n: String(MEDICINES.length), l: "Substances" },
-          { n: "50+", l: "Quiz Questions" },
+          { n: String(MEDICINES.filter((medicine) => !medicine.name.startsWith("Microdosing Protocol")).length), l: "Substances" },
+          { n: String(QUESTIONS.length), l: "Quiz Questions" },
           { n: "6", l: "Domains" },
-          { n: "∞", l: "Healing Paths" },
         ].map((s) => (
           <div key={s.l} className="border-r border-pri-border px-4 py-6">
             <div className="font-heading text-[clamp(2rem,5vw,2.8rem)] leading-none font-black text-pri-purple">{s.n}</div>
@@ -451,7 +445,7 @@ export function PsychedelicReadinessIndex() {
               <span className="block h-0.5 w-6 bg-pri-purple" />
               The Pharmacopoeia
             </div>
-            <h2 className="font-heading text-[clamp(1.5rem,4vw,2.8rem)] text-pri-ink">{MEDICINES.length} Substances</h2>
+            <h2 className="font-heading text-[clamp(1.5rem,4vw,2.8rem)] text-pri-ink">{MEDICINES.filter((medicine) => !medicine.name.startsWith("Microdosing Protocol")).length} Substances</h2>
           </div>
           <div className="flex items-center gap-3">
             <button
@@ -533,6 +527,9 @@ export function PsychedelicReadinessIndex() {
                   </div>
                   <div className="mb-0.5 font-heading text-[clamp(.82rem,2vw,.95rem)] leading-[1.3] font-bold text-pri-ink">{m.name}</div>
                   <div className="mb-2 text-[.75rem] font-semibold tracking-[0.05em] text-pri-tan uppercase">{m.src}</div>
+                  {["datura", "brugmansia"].includes(m.id) ? (
+                    <p className="text-sm font-bold text-red-800">Poison hazard. Anticholinergic deliriant. Do not ingest.</p>
+                  ) : (
                   <div className="flex flex-wrap gap-1">
                     {m.tags.map((t) => (
                       <span key={t} className={`border px-1 py-0.5 text-xs font-bold tracking-[0.06em] uppercase ${TAG_CLASS[t] ?? DEFAULT_TAG_CLASS}`}>
@@ -540,6 +537,7 @@ export function PsychedelicReadinessIndex() {
                       </span>
                     ))}
                   </div>
+                  )}
                 </div>
               </div>
             );
@@ -750,15 +748,14 @@ export function PsychedelicReadinessIndex() {
             <h2 className="font-heading text-[clamp(1.5rem,4vw,2.8rem)] text-pri-cream">MAO-B Interaction Matrix</h2>
             <p className="mt-3 max-w-175 text-[.9rem] leading-[1.7] text-pri-cream/55">
               MAO-B inhibitors (selegiline, rasagiline, safinamide) are prescribed for Parkinson&apos;s disease and sometimes depression. At therapeutic
-              doses, they selectively inhibit MAO-B ... but selectivity is dose-dependent and can be lost. This matrix maps the interaction risk with each
-              psychedelic compound.
+              doses, they preferentially inhibit MAO-B. Selectivity depends on drug and dose. The labels below express a conservative screening policy. For LSD and mescaline, direct interaction evidence is limited and the label does not establish a documented adverse interaction.
             </p>
           </div>
 
           <div className="mb-6 flex flex-wrap gap-4">
             {[
               { level: "hard_stop", label: "Hard Stop", color: "bg-[#ef4444]" },
-              { level: "caution_md", label: "Caution ... MD Consult", color: "bg-[#f97316]" },
+              { level: "caution_md", label: "Caution: clinician review", color: "bg-[#f97316]" },
               { level: "data_limited", label: "Data Limited", color: "bg-[#eab308]" },
             ]
               .filter((l) => MAOB_INTERACTIONS.some((row) => row.riskLevel === l.level))
@@ -801,13 +798,13 @@ export function PsychedelicReadinessIndex() {
           <p className="mt-4 text-[.85rem] leading-[1.6] font-bold text-[#F87171]">{HARD_STOP_MEANING}</p>
 
           <div className="mt-8">
-            <div className="mb-4 text-xs font-extrabold tracking-[0.12em] text-pri-purple-light uppercase">MAO-B Inhibitor Wash-Out Guidance</div>
+            <div className="mb-4 text-xs font-extrabold tracking-[0.12em] text-pri-purple-light uppercase">MAO-B Inhibitors and Prescriber Review</div>
             <div className="grid grid-cols-[repeat(auto-fit,minmax(250px,1fr))] gap-px border border-pri-cream/8 bg-pri-cream/6">
               {Object.entries(MAOB_WASHOUT).map(([drug, info]) => (
                 <div key={drug} className="bg-[#0A0F1E]/40 p-5">
                   <div className="mb-1 font-extrabold text-pri-cream capitalize">{drug}</div>
                   <div className="mb-0.5 text-[.78rem] text-pri-cream/50">Half-life: {info.halfLife}</div>
-                  <div className="mb-1.5 text-[.78rem] text-pri-cream/50">Recovery: {info.recoveryTime}</div>
+                  <div className="mb-1.5 text-[.78rem] text-pri-cream/50"><span>Medication changes require an individualized plan.</span></div>
                   <div className="text-[.78rem] leading-[1.5] text-[#f97316]">{info.note}</div>
                 </div>
               ))}
@@ -879,6 +876,7 @@ export function PsychedelicReadinessIndex() {
             />
             <div className="px-8 py-6">
               <div className="mb-4 text-xs font-extrabold tracking-[0.12em] text-pri-purple-light uppercase">Crisis Resources</div>
+              <p className="mb-4 text-base font-bold text-pri-cream">Medical emergency in the U.S.: <a href="tel:911" className="underline">call 911</a>. Suspected poisoning: <a href="tel:18002221222" className="underline">call Poison Control</a>.</p>
               <div className="grid grid-cols-[repeat(auto-fit,minmax(200px,1fr))] gap-4">
                 {CRISIS_RESOURCES.map((r) => (
                   <div key={r.name}>
@@ -916,55 +914,15 @@ export function PsychedelicReadinessIndex() {
         </div>
 
         <div className="mx-auto max-w-180">
-          {/* PHILOSOPHY */}
-          {state === "philosophy" && (
-            <div className="px-5 py-6 text-center">
-              <div className="mb-8 text-[.6rem] tracking-[0.28em] text-brand-gold-light uppercase">Tony Greenberg · The Diode of Perception</div>
-              <div className="mx-auto max-w-160 text-left">
-                {PHILOSOPHY_PARAGRAPHS.map((para, i) => (
-                  <p
-                    key={para.text.slice(0, 20)}
-                    className={`mb-6 font-heading text-[clamp(1rem,2.8vw,1.2rem)] leading-[1.85] ${para.italic ? "italic" : ""}`}
-                    style={{ color: `rgba(244,240,232,${0.92 - i * 0.05})` }}
-                  >
-                    {i === 0 && <span className="float-left mt-1 mr-1 font-heading text-[clamp(2rem,5vw,2.8rem)] leading-none text-brand-gold-light">T</span>}
-                    {i === 0 ? para.text.slice(1) : para.text}
-                  </p>
-                ))}
-              </div>
-              <div className="my-8 h-px bg-linear-to-r from-transparent via-brand-gold/30 to-transparent" />
-              <div className="mx-auto mb-8 max-w-140 border border-brand-gold/20 bg-brand-gold/7 p-6 text-left">
-                <div className="mb-3 text-[.6rem] tracking-[0.2em] text-brand-gold-light uppercase">What the Numbers Are Saying</div>
-                <p className="m-0 text-[clamp(.85rem,2.2vw,.95rem)] leading-[1.8] text-pri-cream/70">
-                  You are the instrument. Every medicine, every ceremony, every facilitator conversation begins with one question: what is the current
-                  condition of the thing being played? This assessment exists to answer that — not to gatekeep, but to give you an honest map before you
-                  walk into territory that rewards preparation and punishes shortcuts.
-                </p>
-              </div>
-              <button onClick={() => setState("intro")} className="bg-linear-to-br from-[#b45309] to-[#d97706] px-10 py-4 text-[clamp(1rem,2.5vw,1.1rem)] font-bold text-white uppercase">
-                <span className="inline-flex items-center gap-1.5">
-                  See Where You Actually Stand
-                  <ArrowRight aria-hidden="true" className="size-[1em] shrink-0" />
-                </span>
-              </button>
-              <div className="mt-6">
-                <Link href="https://tonygreenberg.com/the-philosophy" className="text-[.75rem] tracking-[0.1em] text-brand-gold-light">
-                  <span className="inline-flex items-center gap-1.5">
-                    Read the full philosophy
-                    <ArrowRight aria-hidden="true" className="size-[1em] shrink-0" />
-                  </span>
-                </Link>
-              </div>
-            </div>
-          )}
-
-          {/* INTRO */}
+          <p className="px-5 pb-4 text-sm text-pri-cream">
+            <a href="https://tonygreenberg.com/the-philosophy" className="underline">Read Tony Greenberg’s essay, The Diode of Perception</a>
+          </p>
           {state === "intro" && (
             <div className="px-5 py-8 text-center">
               <Star className="mx-auto mb-4 size-11 text-brand-gold-light" fill="currentColor" />
               <h2 className="mb-4 font-heading text-[clamp(1.5rem,4vw,2rem)] text-pri-cream">Your Readiness Assessment</h2>
               <p className="mx-auto mb-8 max-w-130 text-[clamp(.88rem,2.5vw,1rem)] text-pri-cream/65">
-                Most people walk into these experiences with a plan. Very few walk in with a map. This is the map ... {QUESTIONS.length} questions across 6
+                The assessment includes {QUESTIONS.length} questions across 6
                 dimensions. No right answers. What you get at the end is the honest picture of where you actually are, not where you wish you were.
               </p>
               <div className="my-6 grid grid-cols-[repeat(auto-fit,minmax(80px,1fr))] gap-px border border-pri-cream/10 bg-pri-cream/8">
@@ -984,7 +942,7 @@ export function PsychedelicReadinessIndex() {
             </div>
           )}
 
-          {state !== "philosophy" && (
+          {(
             <div className="mb-8 px-5">
               <CouncilReminder />
             </div>
@@ -1038,7 +996,7 @@ export function PsychedelicReadinessIndex() {
                 <div className="mt-3 text-center text-[clamp(.82rem,2.5vw,.9rem)] font-semibold text-pri-cream/50" aria-live="polite">
                   {currentAnswered ? (
                     <>
-                      <span className="text-pri-purple-light">{answers[currentQ]}/10</span> ... {sliderLabel}
+                      <span className="text-pri-purple-light">{answers[currentQ]}/10</span> · {sliderLabel}
                     </>
                   ) : (
                     "Move the slider to answer"
@@ -1078,7 +1036,7 @@ export function PsychedelicReadinessIndex() {
                 <div className="mb-2 text-xs font-bold tracking-[0.14em] text-pri-purple-light uppercase">Part 2 of 2</div>
                 <h3 className="mb-2 font-heading text-[clamp(1.2rem,3vw,1.6rem)] text-pri-cream">How You Want to Go</h3>
                 <p className="mx-auto max-w-120 text-[.85rem] text-pri-cream/50">
-                  Eight questions about what matters to you ... not what you should want. These don&apos;t change your readiness score. They help point you
+                  Eight questions about what matters to you. These don&apos;t change your readiness score. They help point you
                   somewhere real.
                 </p>
               </div>
@@ -1272,31 +1230,23 @@ export function PsychedelicReadinessIndex() {
         </div>
       </section>
 
-      {/* ── IMPACTSOUL CTA ── */}
-      <section className="border-t border-pri-purple/30 bg-linear-to-br from-[#1a0a2e] via-[#2d1b4e] to-[#1a0a2e] px-5 py-16 text-center">
+      <section id="clinical-sources" className="bg-pri-parchment px-5 py-10 text-pri-ink">
         <div className="mx-auto max-w-160">
-          <div className="mb-4 text-xs font-bold tracking-[0.12em] text-[#9b59b6] uppercase">Next Step</div>
-          <h2 className="mb-4 font-heading text-[clamp(1.6rem,4vw,2.4rem)] leading-[1.25] font-bold text-pri-cream">
-            Your ImpactSoul Score
-            <br />
-            <span className="text-[#9b59b6]">measures what this can&apos;t.</span>
-          </h2>
-          <p className="mx-auto mb-8 max-w-130 text-base leading-[1.7] text-pri-cream/70">
-            The PRI is a rough guide to questions worth raising with a clinician. The ImpactSoul Score tells you where you are in your evolution ... and what kind of capital,
-            community, and consciousness work you&apos;re actually ready for.
-          </p>
-          <a
-            href="https://impactsoul.is"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="inline-block rounded bg-linear-to-br from-pri-purple to-[#9b59b6] px-10 py-4 text-[.85rem] font-bold tracking-[0.1em] text-pri-cream uppercase shadow-[0_4px_24px_rgba(107,33,168,0.4)]"
-          >
-            <span className="inline-flex items-center gap-1.5">
-              Get Your ImpactSoul Score
-              <ArrowRight aria-hidden="true" className="size-[1em] shrink-0" />
-            </span>
-          </a>
-          <div className="mt-5 text-xs tracking-[0.04em] text-pri-cream/60">Free · 8 minutes · No account required</div>
+          <h2 className="font-heading text-2xl font-bold">Safety sources</h2>
+          <ul className="mt-3 list-disc space-y-2 pl-5">
+            <li><a className="underline" href="https://calpoison.org/content/anticholinergic-plants">California Poison Control: Datura and Brugmansia poisoning</a></li>
+            <li><a className="underline" href="https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=fdebcedc-1b5e-4803-9617-58d705cda726">DailyMed: rasagiline prescribing information</a></li>
+            <li><a className="underline" href="https://doi.org/10.1177/0269881108093587">Johnson, Richards and Griffiths: safety guidelines for human hallucinogen research</a></li>
+            <li><a className="underline" href="https://doi.org/10.1007/s00228-026-04241-1">European Journal of Clinical Pharmacology: ibogaine cardiac safety evidence</a></li>
+          </ul>
+        </div>
+      </section>
+
+      <section className="border-t border-pri-border bg-pri-cream px-5 py-10 text-pri-ink">
+        <div className="mx-auto max-w-160">
+          <h2 className="font-heading text-2xl font-bold">About ImpactSoul and our disclosures</h2>
+          <p className="mt-3">Tony Greenberg founded <a href="https://impactsoul.is" className="underline">ImpactSoul</a>, which tokenizes cultural assets and data centers.</p>
+          <p className="mt-3">Tony previously invested in Beckley and atai and has exited both investments. BPL-003 and VLS-01 are investigational programs from AtaiBeckley, which Lilly acquired. Their inclusion is for education and does not constitute an endorsement.</p>
         </div>
       </section>
 
@@ -1314,9 +1264,8 @@ export function PsychedelicReadinessIndex() {
         </div>
         <div className="relative z-10 px-5">
           <div className="mb-1 font-heading text-[1.3rem] text-pri-cream">
-            ImpactSoul <span className="text-pri-purple-light">×</span> Find My Medicine
+            Psychedelic Readiness Index
           </div>
-          <div className="mb-3 text-[.78rem]">A consciousness-aligned capital initiative</div>
           <div className="my-4 flex flex-wrap justify-center gap-6">
             <a href="https://tonygreenberg.com" className="text-[.75rem] font-semibold tracking-[0.06em] text-pri-cream/60 uppercase">
               TonyGreenberg.com
@@ -1328,7 +1277,7 @@ export function PsychedelicReadinessIndex() {
 
           <div className="mx-auto mt-6 max-w-150 border-t border-pri-cream/6 pt-5">
             <div className="mb-2 text-xs font-bold tracking-[0.08em] text-pri-purple-light uppercase">Legal Disclaimer</div>
-            <div className="text-[.7rem] leading-[1.8] text-pri-cream/60">
+            <div className="text-base leading-relaxed text-pri-cream">
               The Psychedelic Readiness Index is community-aggregated information compiled for educational and harm reduction purposes only. It does not
               constitute medical advice, diagnosis, or treatment. No medicine, provider, or protocol listed here constitutes an endorsement or
               recommendation. Always consult qualified healthcare professionals before engaging with any psychedelic substance. You proceed entirely at your
