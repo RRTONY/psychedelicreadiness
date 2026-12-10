@@ -6,7 +6,7 @@ import { FAQ } from "@/lib/content/faq";
 
 export const metadata: Metadata = {
   title: "FAQ — Psychedelic Readiness Index",
-  description: "Answers about the Psychedelic Readiness Index: what the score means, why a score can be paused, whether answers are stored, and how to save results.",
+  description: "Answers about the Psychedelic Readiness Index: what the score means, what the medical-check answers are, whether answers are stored, and how to save results.",
   alternates: { canonical: "/faq" },
   openGraph: { ...SITE_OPEN_GRAPH, url: "/faq" },
 };
@@ -26,6 +26,11 @@ export default function FaqPage() {
           <section key={f.question} className="py-6">
             <h2 className="mb-2 font-heading text-[clamp(1.1rem,3vw,1.35rem)] font-bold text-pri-purple">{f.question}</h2>
             <p className="leading-[1.75] text-pri-brown">{f.answer}</p>
+            {f.link && (
+              <Link href={f.link.href} className="mt-2 inline-block font-bold text-pri-purple underline underline-offset-2">
+                {f.link.label}
+              </Link>
+            )}
           </section>
         ))}
       </div>

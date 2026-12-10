@@ -533,8 +533,9 @@ The rules cover, among other things:
   src/lib/content/site-pages.ts and FAQ answers in src/lib/content/faq.ts.
 - The Privacy page must stay true to the code: a change that starts storing or sending anything
   new (a database, analytics, cookies, a form) updates site-pages.ts in the same change.
-- Scoring safety: any hard-stop answer below "Often true" pauses the score (HARD_STOP_CLEAR_MIN
-  in src/lib/content/pri-shared.ts) and every question needs an answer. Never weaken either.
+- Scoring safety: any hard-stop answer below "Often true" (HARD_STOP_CLEAR_MIN in
+  src/lib/content/pri-shared.ts) is listed in a clinician notice beside the score; it no longer
+  pauses the score (owner decision, Tony, 2026-12-08). Every question still needs an answer.
 - FAQ answers and medicine warnings use approved text only; new medical wording needs the
   clinical reviewer.
 - Safety content (contraindications, drug interactions, crisis resources) is never changed

@@ -1,8 +1,6 @@
 import type { Metadata } from "next";
 import { SITE_OPEN_GRAPH } from "@/lib/site-open-graph";
 import { PsychedelicReadinessIndex } from "@/components/pri/psychedelic-readiness-index";
-import { MEDICINES } from "@/lib/content/pri-data";
-import { SAFETY_DATA } from "@/lib/content/pri-safety-data";
 
 // Ported from legacy client/src/pages/pri/PsychedelicReadinessIndex.tsx —
 // see that component file for the full port-note on what changed. Fully
@@ -16,38 +14,9 @@ export const metadata: Metadata = {
   openGraph: { ...SITE_OPEN_GRAPH, url: "/" },
 };
 
-// Owner's emergency hold: ibogaine and medicines without reviewed safety data are blocked
-// before the assessment mounts, including mixed deep links from tonygreenberg.com.
-export default async function HomePage({
-  searchParams,
-}: {
-  searchParams: Promise<{ m?: string | string[] }>;
-}) {
-  const { m } = await searchParams;
-  const selectedIds = Array.isArray(m) ? m : m ? [m] : [];
-  const holdsIbogaine = selectedIds.includes("ibogaine");
-  const unreviewed = selectedIds
-    .map((id) => MEDICINES.find((medicine) => medicine.id === id && !SAFETY_DATA[medicine.id]))
-    .find(Boolean);
-  if (holdsIbogaine || unreviewed) {
-    return (
-      <div className="mx-auto flex min-h-[70vh] max-w-2xl flex-col justify-center px-6 py-16 text-center">
-        <p className="mb-4 text-sm font-semibold uppercase tracking-widest text-red-700">
-          Temporary safety hold
-        </p>
-        <h1 className="mb-5 text-3xl font-semibold tracking-tight sm:text-4xl">
-          This assessment is temporarily unavailable
-        </h1>
-        <p className="mb-4 text-lg leading-relaxed">
-          The {holdsIbogaine ? "ibogaine" : unreviewed?.name} readiness assessment is paused pending medical and safety review.
-          No scores, suitability recommendations, or medicine matches are being issued here.
-        </p>
-        <p className="text-base leading-relaxed">
-          A personal assessment cannot establish medical safety. Consult a qualified
-          healthcare professional for individual guidance. Do not change prescribed medications to prepare for psychedelic use.
-        </p>
-      </div>
-    );
-  }
+// The safety hold was released on 2026-12-08 (owner, Tony: #webmaster ts 1796706922.169539).
+// Every `?m=` deep link, ibogaine included, opens the index; the one-time waiver in the client
+// island is shown before a medicine card or the assessment opens.
+export default function HomePage() {
   return <PsychedelicReadinessIndex />;
 }

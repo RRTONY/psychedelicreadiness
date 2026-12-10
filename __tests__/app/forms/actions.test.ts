@@ -1,18 +1,10 @@
 import { describe, expect, it, vi } from "vitest";
-import { submitPriConsent, submitPriCorrection, submitFacilitatorIndex } from "@/app/forms/actions";
+import { submitPriCorrection, submitFacilitatorIndex } from "@/app/forms/actions";
 import { sendEmail } from "@/lib/email";
 
 // This site has no database: each form is checked here and emailed to Tony (sendEmail is faked
 // in __tests__/setup.ts and resolves true unless a test says otherwise).
 const emailCall = () => vi.mocked(sendEmail).mock.calls[0] as unknown as [string, string, string];
-
-describe("submitPriConsent", () => {
-  it("needs at least two initials, and stores and emails nothing", async () => {
-    await expect(submitPriConsent({ initials: "a" })).resolves.toEqual({ ok: false, error: "Type your initials to confirm." });
-    await expect(submitPriConsent({ initials: " ab " })).resolves.toEqual({ ok: true });
-    expect(sendEmail).not.toHaveBeenCalled();
-  });
-});
 
 describe("submitPriCorrection", () => {
   const ok = {

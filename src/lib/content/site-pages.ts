@@ -22,7 +22,7 @@ const COOKIES_WITH_ANALYTICS: PageSection = {
   title: "Cookies, analytics and tracking",
   paragraphs: [
     "The site uses Google Analytics to count visits: which pages are opened, which links to other websites are clicked, the country or city a visit comes from, the type of device and browser, and how the visitor found the site.",
-    "Google Analytics sets cookies (names starting with _ga) so a returning visit can be told apart from a new one. Your assessment answers, your initials and your saved medicines are never sent to Google Analytics.",
+    "Google Analytics sets cookies (names starting with _ga) so a returning visit can be told apart from a new one. Your assessment answers and your saved medicines are never sent to Google Analytics.",
     "The site uses no advertising or other tracking scripts.",
   ],
 };
@@ -42,9 +42,9 @@ export function buildPrivacy(analyticsOn: boolean) {
         ],
       },
       {
-        title: "The disclaimer and your initials",
+        title: "The waiver",
         paragraphs: [
-          "When you accept the disclaimer, our server checks that you typed at least two letters. Your initials are not saved or sent anywhere. Your browser remembers that you accepted until you close the tab (session storage).",
+          "Before you open a medicine card or start the assessment for the first time, you tick \"I understand and agree\". There are no initials to type and nothing is sent to a server. Your browser remembers your choice in local storage on this device, so you are not asked again, until you clear your browser data.",
         ],
       },
       {

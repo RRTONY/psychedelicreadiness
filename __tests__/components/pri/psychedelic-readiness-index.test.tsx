@@ -5,12 +5,11 @@ import { hydrateRoot } from "react-dom/client";
 import { act } from "react";
 import userEvent from "@testing-library/user-event";
 import { PsychedelicReadinessIndex } from "@/components/pri/psychedelic-readiness-index";
-import { submitPriConsent } from "@/app/forms/actions";
 import { DIM_LABELS, MEDICINES, PATHWAY_QUESTIONS, QUESTIONS, SLIDER_LABELS, type DimKey } from "@/lib/content/pri-data";
 import { computeScores } from "@/lib/content/pri-shared";
 import { MEDICINE_IMAGES } from "@/lib/content/pri-medicine-images";
 
-vi.mock("@/app/forms/actions", () => ({ submitPriConsent: vi.fn(), submitPriCorrection: vi.fn() }));
+vi.mock("@/app/forms/actions", () => ({ submitPriCorrection: vi.fn() }));
 
 type User = ReturnType<typeof userEvent.setup>;
 const button = (name: string | RegExp) => screen.getByRole("button", { name });
@@ -21,6 +20,8 @@ const card = (name: string) => screen.getAllByRole("button", { name: new RegExp(
 
 async function startQuiz(user: User) {
   await user.click(button(new RegExp(`begin ${QUESTIONS.length}-question assessment`, "i")));
+  // Not agreed yet: the one-time waiver comes first, then the assessment starts.
+  if (screen.queryByRole("heading", { name: "Before You Go In" })) await consent(user);
 }
 
 // Sets the slider and releases it, the way a click does: releasing counts as an answer even when
@@ -31,8 +32,8 @@ function answer(value: number) {
   fireEvent.pointerUp(slider);
 }
 
-// Hard-stop statements answered "Completely true" so a test reaches real scores; any lower
-// answer on one of them pauses the results.
+// Hard-stop statements answered "Completely true" so a test reaches a clean result; any lower
+// answer on one of them adds the medical-check notice (the results still show).
 const cleared = (value: (i: number) => number) => (i: number) => (QUESTIONS[i].severity === "hard_stop" ? 10 : value(i));
 
 // Answers every readiness question (value per question index) and every pathway question.
@@ -51,17 +52,12 @@ async function finishQuiz(value: (i: number) => number) {
 }
 
 async function consent(user: User) {
-  await user.click(screen.getByRole("checkbox", { name: /yes, i read it/i }));
-  fireEvent.change(screen.getByPlaceholderText("e.g. TG"), { target: { value: "tg" } });
-  await user.click(button(/i understand/i));
+  await user.click(screen.getByRole("checkbox", { name: "I understand and agree" }));
+  await user.click(button("Continue"));
 }
 
 // A large page: under a full parallel run the walk-throughs need extra time.
 describe("PsychedelicReadinessIndex", { timeout: 120000 }, () => {
-  beforeEach(() => {
-    vi.mocked(submitPriConsent).mockResolvedValue({ ok: true });
-  });
-
   it("shows every medicine and walks the intro to the first question", async () => {
     const user = userEvent.setup();
     render(<PsychedelicReadinessIndex />);
@@ -87,14 +83,21 @@ describe("PsychedelicReadinessIndex", { timeout: 120000 }, () => {
     expect(screen.getByRole("slider")).toHaveValue("1");
   });
 
-  it("asks for consent before the results, then scores exactly as computeScores does", async () => {
+  it("asks for the waiver before the assessment starts, remembers it, then scores exactly as computeScores does", async () => {
     const user = userEvent.setup();
     render(<PsychedelicReadinessIndex />);
-    await startQuiz(user);
+    await user.click(button(new RegExp(`begin ${QUESTIONS.length}-question assessment`, "i")));
+    expect(screen.getByRole("heading", { name: "Before You Go In" })).toBeInTheDocument();
+    expect(screen.queryByText(`1 / ${QUESTIONS.length}`)).not.toBeInTheDocument();
+    await consent(user);
+    expect(localStorage.getItem("pri-waiver-v1")).toBe("agreed");
+    expect(screen.getByText(`1 / ${QUESTIONS.length}`)).toBeInTheDocument();
+    // Focus lands on the first question's slider, not back on "Begin Assessment".
+    expect(screen.getByRole("slider")).toHaveFocus();
+
     const value = cleared((i: number) => (i % 3 === 0 ? 9 : i % 3 === 1 ? 6 : 3));
     await finishQuiz(value);
-    expect(screen.getByRole("heading", { name: "Before You Go In" })).toBeInTheDocument();
-    await consent(user);
+    expect(screen.queryByRole("heading", { name: "Before You Go In" })).not.toBeInTheDocument();
 
     const expected = computeScores(QUESTIONS.map((_, i) => value(i)));
     expect(await screen.findByText(expected.level.label, {}, { timeout: 15000 })).toBeInTheDocument();
@@ -105,11 +108,10 @@ describe("PsychedelicReadinessIndex", { timeout: 120000 }, () => {
     }
     for (const m of expected.topMatches) expect(screen.getAllByText(m.name).length).toBeGreaterThan(0);
     for (const s of expected.sequence) expect(screen.getAllByText(s.name).length).toBeGreaterThan(0);
-    expect(sessionStorage.getItem("pri-consent")).toBe("true");
   });
 
   it("skips the gate once consented, gives the top level for all-10 answers, and Retake resets", async () => {
-    sessionStorage.setItem("pri-consent", "true");
+    localStorage.setItem("pri-waiver-v1", "agreed");
     const user = userEvent.setup();
     render(<PsychedelicReadinessIndex />);
     await startQuiz(user);
@@ -149,6 +151,7 @@ describe("PsychedelicReadinessIndex", { timeout: 120000 }, () => {
     expect(screen.queryByText("Where You Stand")).not.toBeInTheDocument();
     expect(screen.queryByText(/your score is paused/i)).not.toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Suggest Correction" })).toBeInTheDocument();
+    expect(localStorage.getItem("pri-waiver-v1")).toBe("agreed");
   });
 
   it("saves medicines to a shortlist kept in localStorage", async () => {
@@ -182,7 +185,7 @@ describe("PsychedelicReadinessIndex", { timeout: 120000 }, () => {
   });
 
   it("offers no facility introduction on the results (removed, QA 2026-11-13)", async () => {
-    sessionStorage.setItem("pri-consent", "true");
+    localStorage.setItem("pri-waiver-v1", "agreed");
     const user = userEvent.setup();
     render(<PsychedelicReadinessIndex />);
     await startQuiz(user);
@@ -211,8 +214,22 @@ describe("PsychedelicReadinessIndex", { timeout: 120000 }, () => {
     expect(screen.getByRole("slider")).toHaveValue("8");
   });
 
+  it("does not show the waiver again once agreed in this browser", async () => {
+    const user = userEvent.setup();
+    const { unmount } = render(<PsychedelicReadinessIndex />);
+    await user.click(card(MEDICINES[0].name));
+    await consent(user);
+    unmount();
+    render(<PsychedelicReadinessIndex />);
+    await user.click(card(MEDICINES[1].name));
+    expect(screen.queryByRole("heading", { name: "Before You Go In" })).not.toBeInTheDocument();
+    await user.click(button(new RegExp(`begin ${QUESTIONS.length}-question assessment`, "i")));
+    expect(screen.queryByRole("heading", { name: "Before You Go In" })).not.toBeInTheDocument();
+    expect(screen.getByText(`1 / ${QUESTIONS.length}`)).toBeInTheDocument();
+  });
+
   it("with consent given, a medicine card opens its details straight away and Close shuts them", async () => {
-    sessionStorage.setItem("pri-consent", "true");
+    localStorage.setItem("pri-waiver-v1", "agreed");
     const user = userEvent.setup();
     const m = MEDICINES.find((x) => x.id === "sananga")!;
     render(<PsychedelicReadinessIndex />);
@@ -233,7 +250,7 @@ describe("PsychedelicReadinessIndex", { timeout: 120000 }, () => {
     });
 
     it("opens that medicine when consent was already given", async () => {
-      sessionStorage.setItem("pri-consent", "true");
+      localStorage.setItem("pri-waiver-v1", "agreed");
       const m = MEDICINES.find((x) => x.id === "sananga")!;
       render(<PsychedelicReadinessIndex />);
       expect(await screen.findByText(m.latin, {}, { timeout: 15000 })).toBeInTheDocument();
@@ -278,10 +295,10 @@ describe("PsychedelicReadinessIndex", { timeout: 120000 }, () => {
     });
   });
 
-  it("treats unreadable session storage as no consent", async () => {
+  it("treats unreadable storage as not agreed yet", async () => {
     const real = Storage.prototype.getItem;
     vi.spyOn(Storage.prototype, "getItem").mockImplementation(function (this: Storage, key: string) {
-      if (key === "pri-consent") throw new Error("blocked");
+      if (key === "pri-waiver-v1") throw new Error("blocked");
       return real.call(this, key);
     });
     const user = userEvent.setup();
@@ -293,7 +310,7 @@ describe("PsychedelicReadinessIndex", { timeout: 120000 }, () => {
 
   it("renders on the server without consent or a shortlist", () => {
     localStorage.setItem("pri-saved-medicines", JSON.stringify([MEDICINES[0].id]));
-    sessionStorage.setItem("pri-consent", "true");
+    localStorage.setItem("pri-waiver-v1", "agreed");
     const html = renderToString(<PsychedelicReadinessIndex />);
     expect(html.replace(/<!-- -->/g, "")).toContain("Substances and protocols");
     // The server snapshot is empty, so no shortlist is rendered even though the browser has one.
@@ -330,7 +347,7 @@ describe("PsychedelicReadinessIndex", { timeout: 120000 }, () => {
     });
 
     it("a saved card opens the medicine, and its remove button only removes it", async () => {
-      sessionStorage.setItem("pri-consent", "true");
+      localStorage.setItem("pri-waiver-v1", "agreed");
       const [a, b] = [MEDICINES.find((x) => x.id === "sananga")!, MEDICINES.find((x) => x.id !== "sananga")!];
       localStorage.setItem("pri-saved-medicines", JSON.stringify([a.id, b.id]));
       const user = userEvent.setup();
@@ -371,7 +388,7 @@ describe("PsychedelicReadinessIndex", { timeout: 120000 }, () => {
     });
 
     it("Full Details leaves compare mode and opens that medicine", async () => {
-      sessionStorage.setItem("pri-consent", "true");
+      localStorage.setItem("pri-waiver-v1", "agreed");
       const user = userEvent.setup();
       render(<PsychedelicReadinessIndex />);
       await user.click(button("Compare Medicines"));
@@ -385,7 +402,7 @@ describe("PsychedelicReadinessIndex", { timeout: 120000 }, () => {
 
   describe("on the results", () => {
     beforeEach(() => {
-      sessionStorage.setItem("pri-consent", "true");
+      localStorage.setItem("pri-waiver-v1", "agreed");
     });
 
     // The report is a React component (<PriReport>), hidden on screen, that the print dialog prints.
@@ -482,8 +499,8 @@ describe("PsychedelicReadinessIndex", { timeout: 120000 }, () => {
       expect(button(/^next$/i)).toBeEnabled();
     });
 
-    it("one negative cardiac answer pauses the score and the matches, and lists it for a clinician", async () => {
-      sessionStorage.setItem("pri-consent", "true");
+    it("one negative cardiac answer still shows the results, with a medical-check notice that lists it for a clinician", async () => {
+      localStorage.setItem("pri-waiver-v1", "agreed");
       vi.spyOn(window, "print").mockImplementation(() => {});
       const cardiac = QUESTIONS.findIndex((q) => q.text.startsWith("I have no history of heart attack"));
       const user = userEvent.setup();
@@ -491,28 +508,30 @@ describe("PsychedelicReadinessIndex", { timeout: 120000 }, () => {
       await startQuiz(user);
       await finishQuiz((i) => (i === cardiac ? 1 : 10));
 
-      expect(screen.getByRole("heading", { name: /your score is paused/i })).toBeInTheDocument();
-      expect(screen.getByText("Talk with your psychedelic advisors.")).toBeInTheDocument();
-      expect(screen.getByText("Any Red")).toBeInTheDocument();
+      expect(screen.getByRole("heading", { name: /medical-check answers to review with a clinician/i })).toBeInTheDocument();
+      expect(screen.queryByText(/your score is paused/i)).not.toBeInTheDocument();
+      expect(screen.getByText("Take these answers to a licensed clinician before acting on your score.")).toBeInTheDocument();
+      expect(screen.queryByText("Any Red")).not.toBeInTheDocument();
+      expect(screen.queryByText(/This is not the right time/)).not.toBeInTheDocument();
       expect(screen.getByText(QUESTIONS[cardiac].text)).toBeInTheDocument();
-      expect(screen.queryByText("Where You Stand")).not.toBeInTheDocument();
-      expect(screen.queryByText("Ready to Go Deep")).not.toBeInTheDocument();
-      expect(screen.queryByRole("button", { name: /: match #1$/ })).not.toBeInTheDocument();
-      expect(screen.queryByRole("button", { name: /save my results/i })).not.toBeInTheDocument();
+      // Never a gate (owner, 2026-12-08): the score, matches and save button all show.
+      expect(screen.getByText("Where You Stand")).toBeInTheDocument();
+      expect(screen.getByText(computeScores(QUESTIONS.map((_, i) => (i === cardiac ? 1 : 10))).level.label)).toBeInTheDocument();
+      expect(screen.getAllByRole("button", { name: /: match #1$/ })).toHaveLength(1);
+      expect(button("Save My Results")).toBeInTheDocument();
       expect(screen.queryByRole("checkbox", { name: /connect me with a vetted facility/i })).not.toBeInTheDocument();
-      expect(document.querySelector("article")).toBeNull();
 
       await user.click(button(/retake assessment/i));
       expect(screen.getByRole("heading", { name: "Your Readiness Assessment" })).toBeInTheDocument();
     });
 
-    it("several hard stops show the Multiple Red guidance", async () => {
-      sessionStorage.setItem("pri-consent", "true");
+    it("several hard stops list every answer in the notice", async () => {
+      localStorage.setItem("pri-waiver-v1", "agreed");
       const user = userEvent.setup();
       render(<PsychedelicReadinessIndex />);
       await startQuiz(user);
       await finishQuiz(() => 5);
-      expect(screen.getByText("Multiple Red")).toBeInTheDocument();
+      expect(screen.queryByText("Multiple Red")).not.toBeInTheDocument();
       expect(screen.getAllByRole("listitem").filter((li) => QUESTIONS.some((q) => q.severity === "hard_stop" && li.textContent?.includes(q.text)))).toHaveLength(14);
     });
   });

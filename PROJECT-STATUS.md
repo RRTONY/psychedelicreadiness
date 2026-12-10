@@ -5,7 +5,8 @@
 
 ## Current status
 
-- Homepage audit in PR #18. Poison warnings, emergency directions, clinical source links, and financial disclosures are staged for review. The interaction matrix continues to use conservative hard stops. Existing assessment safety holds stay in place.
+- **Safety hold released, waiver added (2026-12-09, branch `feat/release-hold-waiver`, not merged, not live).** Owner authorization: Tony, #webmaster 2026-12-08 10:45 (thread ts 1796706922.169539), "release the safety hold today, including the ibogaine entry and all 14 medicine cards; replace the hold with a one-time waiver". The server hold in `src/app/page.tsx` (ibogaine and the 14 medicines without reviewed safety data) is gone: every `?m=` link opens the index. The hard-stop gate ("Your score is paused") is gone: results always show, and medical-check answers appear as a notice listing what to bring to a clinician. The waiver (Tony's wording, byte for byte, in `src/lib/content/pri-waiver.ts`) shows once before a medicine card or the assessment opens, single "I understand and agree" checkbox, remembered in `localStorage` key `pri-waiver-v1`; also shown when a `?m=` deep link lands. Cardiac and medication warnings on the ibogaine card are unchanged and still visible. `/disclaimer` and `/terms` are unchanged. `scripts/site-watch.sh` now expects no hold. Nothing is sent or stored on a server by the waiver (no initials; `submitPriConsent` is no longer called).
+- Still open: Josh to read the waiver wording (not blocking); the same change on tonygreenberg.com (`/psychedelic-readiness-index?m=ibogaine`) is a separate task in its own repo; merge to `main` needs Chit's OK.
 - Pending: production publication, visual QA, and approved images for remaining reference cards.
 
 ## Earlier status — 2026-11-23

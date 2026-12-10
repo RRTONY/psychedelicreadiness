@@ -1,90 +1,108 @@
-import { beforeEach, describe, expect, it, vi } from "vitest";
-import { render, screen, waitFor } from "@testing-library/react";
+import { describe, expect, it, vi } from "vitest";
+import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { DisclaimerGate } from "@/components/pri/disclaimer-gate";
-import { submitPriConsent } from "@/app/forms/actions";
+import { PRI_WAIVER_KEY, PRI_WAIVER_TEXT } from "@/lib/content/pri-waiver";
 
-vi.mock("@/app/forms/actions", () => ({ submitPriConsent: vi.fn() }));
-const submit = vi.mocked(submitPriConsent);
-let networkDown = false;
+const proceed = () => screen.getByRole("button", { name: "Continue" });
 
-const proceed = () => screen.getByRole("button", { name: /i understand/i });
-const initialsBox = () => screen.getByPlaceholderText("e.g. TG");
-
-describe("DisclaimerGate", () => {
-  beforeEach(() => {
-    networkDown = false;
-    submit.mockImplementation(async () => {
-      if (networkDown) throw new Error("down");
-      return { ok: true };
-    });
-  });
-
-  it("needs the box ticked and at least two initials before going on", async () => {
-    const user = userEvent.setup();
+describe("DisclaimerGate (the one-time waiver)", () => {
+  it("shows Tony's waiver text exactly, with one checkbox and Continue disabled", () => {
     render(<DisclaimerGate onConsent={vi.fn()} />);
     expect(screen.getByRole("heading", { name: "Before You Go In" })).toBeInTheDocument();
+    expect(screen.getByText(PRI_WAIVER_TEXT)).toBeInTheDocument();
+    expect(PRI_WAIVER_TEXT).toBe(
+      "This index is for education only. It isn't medical advice, a diagnosis, or clearance to use any substance, and we don't endorse any medicine, provider or use. Iboga and ibogaine carry serious risks, including fatal heart problems, and they are illegal in many places, including the United States. By continuing, I confirm I'm 18 or older, I take full responsibility for my own decisions, and I'll speak with a qualified clinician before acting on anything here.",
+    );
+    expect(screen.getAllByRole("checkbox")).toHaveLength(1);
+    expect(screen.getByRole("checkbox", { name: "I understand and agree" })).not.toBeChecked();
     expect(proceed()).toBeDisabled();
-    await user.type(initialsBox(), "t");
+    expect(screen.queryByPlaceholderText("e.g. TG")).not.toBeInTheDocument();
+  });
+
+  it("enables Continue only while the box is ticked", async () => {
+    const user = userEvent.setup();
+    const onConsent = vi.fn();
+    render(<DisclaimerGate onConsent={onConsent} />);
+    await user.click(proceed());
+    expect(onConsent).not.toHaveBeenCalled();
+    await user.click(screen.getByRole("checkbox"));
+    expect(proceed()).toBeEnabled();
     await user.click(screen.getByRole("checkbox"));
     expect(proceed()).toBeDisabled();
-    await user.type(initialsBox(), "g");
-    expect(proceed()).toBeEnabled();
   });
 
-  it("upper-cases and caps the initials at five letters", async () => {
+  it("calls onConsent once the box is ticked and Continue pressed, with a spinner on the button", async () => {
     const user = userEvent.setup();
-    render(<DisclaimerGate onConsent={vi.fn()} />);
-    await user.type(initialsBox(), "abcdefg");
-    expect(initialsBox()).toHaveValue("ABCDE");
-  });
-
-  it("saves the initials, remembers consent for the session and lets them in", async () => {
     const onConsent = vi.fn();
-    const user = userEvent.setup();
     render(<DisclaimerGate onConsent={onConsent} />);
     await user.click(screen.getByRole("checkbox"));
-    await user.type(initialsBox(), "tg");
     await user.click(proceed());
-    await waitFor(() => expect(onConsent).toHaveBeenCalled());
-    expect(submit).toHaveBeenCalledWith({ initials: "TG" });
-    expect(sessionStorage.getItem("pri-consent")).toBe("true");
-  });
-
-  it("shows a spinner while saving", async () => {
-    let resolve!: (v: { ok: boolean }) => void;
-    submit.mockReturnValue(new Promise((r) => (resolve = r)));
-    const user = userEvent.setup();
-    render(<DisclaimerGate onConsent={vi.fn()} />);
-    await user.click(screen.getByRole("checkbox"));
-    await user.type(initialsBox(), "tg");
-    await user.click(proceed());
+    expect(onConsent).toHaveBeenCalledTimes(1);
     expect(proceed()).toBeDisabled();
     expect(proceed().querySelector(".animate-spin")).not.toBeNull();
-    resolve({ ok: true });
+    expect(screen.queryByText(/loading/i)).not.toBeInTheDocument();
   });
 
-  it("still lets them in when saving fails", async () => {
-    networkDown = true;
-    const onConsent = vi.fn();
+  it("links to the full disclaimer and terms, and stores nothing itself", () => {
+    render(<DisclaimerGate onConsent={vi.fn()} />);
+    expect(screen.getByRole("link", { name: "Disclaimer" })).toHaveAttribute("href", "/disclaimer");
+    expect(screen.getByRole("link", { name: "Terms" })).toHaveAttribute("href", "/terms");
+    expect(localStorage.getItem(PRI_WAIVER_KEY)).toBeNull();
+  });
+
+  it("moves focus into the dialog on open and keeps Tab and Shift+Tab inside it", async () => {
     const user = userEvent.setup();
-    render(<DisclaimerGate onConsent={onConsent} />);
-    await user.click(screen.getByRole("checkbox"));
-    await user.type(initialsBox(), "tg");
-    await user.click(proceed());
-    await waitFor(() => expect(onConsent).toHaveBeenCalled());
+    // A focusable element outside the gate: if the trap fails, focus would land here.
+    render(
+      <>
+        <DisclaimerGate onConsent={vi.fn()} />
+        <button>outside</button>
+      </>,
+    );
+    const outside = screen.getByText("outside");
+    const box = screen.getByRole("checkbox", { name: "I understand and agree" });
+    expect(box).toHaveFocus();
+    await user.click(box); // Continue is now enabled
+    await user.tab(); // checkbox -> Continue
+    expect(proceed()).toHaveFocus();
+    await user.tab(); // wraps to the first link, not to "outside"
+    expect(screen.getByRole("link", { name: "Disclaimer" })).toHaveFocus();
+    expect(outside).not.toHaveFocus();
+    await user.tab({ shift: true }); // from the first stop (Disclaimer) wraps to Continue, not "outside"
+    expect(proceed()).toHaveFocus();
+    expect(outside).not.toHaveFocus();
+    await user.tab({ shift: true }); // and from Continue steps back to the checkbox
+    expect(box).toHaveFocus();
   });
 
-  it("shows what the score can tell you and the rewritten evidence bullet", () => {
+  it("stays open and keeps focus inside on Escape", async () => {
+    const user = userEvent.setup();
     render(<DisclaimerGate onConsent={vi.fn()} />);
-    expect(screen.getByText("What the score can tell you")).toBeInTheDocument();
-    expect(screen.getByText(/^The database brings together clinical literature/)).toBeInTheDocument();
-    expect(screen.queryByText(/cross-referenced against clinical trials/)).not.toBeInTheDocument();
-    expect(screen.getByText("not medical advice", { selector: "strong" })).toBeInTheDocument();
+    await user.keyboard("{Escape}");
+    expect(screen.getByRole("dialog")).toBeInTheDocument();
+    expect(screen.getByRole("checkbox")).toHaveFocus();
   });
 
-  it("the initials field has a label linked to it", () => {
-    render(<DisclaimerGate onConsent={vi.fn()} />);
-    expect(screen.getByLabelText(/type your initials/i)).toBeInTheDocument();
+  it("makes the page behind it inert, then restores it and the focus when it closes", () => {
+    function Page({ open }: { open: boolean }) {
+      return (
+        <div>
+          <main data-testid="behind">
+            <button>Begin Assessment</button>
+          </main>
+          {open && <DisclaimerGate onConsent={vi.fn()} />}
+        </div>
+      );
+    }
+    const { rerender } = render(<Page open={false} />);
+    const opener = screen.getByRole("button", { name: "Begin Assessment" });
+    opener.focus();
+    rerender(<Page open />);
+    expect(screen.getByTestId("behind")).toHaveAttribute("inert");
+    expect(opener).not.toHaveFocus();
+    rerender(<Page open={false} />);
+    expect(screen.getByTestId("behind")).not.toHaveAttribute("inert");
+    expect(opener).toHaveFocus();
   });
 });

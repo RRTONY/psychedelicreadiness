@@ -32,4 +32,12 @@ describe("/faq", () => {
     const crisis = FAQ.find((f) => f.question.startsWith("What if I need help"))!.answer;
     for (const r of CRISIS_RESOURCES) expect(crisis).toContain(r.contact);
   });
+
+  it("explains the waiver, in line with the Privacy page, and links to it", () => {
+    const item = FAQ.find((f) => f.question === "Why do I see a waiver?")!;
+    expect(item.answer).toMatch(/no initials/);
+    expect(item.answer).toMatch(/nothing is sent to a server/);
+    expect(item.answer).toMatch(/local storage/);
+    expect(item.link).toEqual({ href: "/privacy", label: "Read the Privacy page" });
+  });
 });
